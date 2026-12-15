@@ -9,9 +9,9 @@
 <meta name="color-scheme" content="light dark">
 <title>Beam: the fast, native launcher for your Mac</title>
 <meta name="author" content="Likhith Raju P">
-<meta name="description" content="Beam is a native macOS launcher. Open apps, find files, search your clipboard, move windows, ask any AI model and automate the boring parts, all from one bar.">
+<meta name="description" content="Raycast, Rectangle and Wispr Flow in one native Mac app. Beam is a native macOS launcher. Open apps, find files, search your clipboard, move windows, ask any AI model and automate the boring parts, all from one bar.">
 <meta property="og:title" content="Beam: one bar for everything on your Mac">
-<meta property="og:description" content="Apps, files, clipboard, windows, AI and automations. Native Swift, private by default.">
+<meta property="og:description" content="Raycast, Rectangle and Wispr Flow in one app: launcher, window snapping and voice typing. Native Swift, never collects your data.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://beam.likhithraju.in/">
 <meta property="og:image" content="https://beam.likhithraju.in/assets/launcher.png">
@@ -19,8 +19,8 @@
 <link rel="canonical" href="https://beam.likhithraju.in/">
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="stylesheet" href="styles.css?v=20">
-<script src="script.js?v=20" defer></script>
+<link rel="stylesheet" href="styles.css?v=22">
+<script src="script.js?v=22" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,12 +30,12 @@
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="28" height="28"><span>Beam</span></a>
     <ul class="nav-links">
+      <li><a href="#tour">Tour</a></li>
       <li><a href="#try">Try it</a></li>
+      <li><a href="#voice">Voice</a></li>
       <li><a href="#launcher">Launcher</a></li>
-      <li><a href="#ai">AI</a></li>
-      <li><a href="#automations">Automations</a></li>
       <li><a href="#windows">Windows</a></li>
-      <li><a href="#developers">Developers</a></li>
+      <li><a href="#ai">AI</a></li>
       <li><a href="#privacy">Privacy</a></li>
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#faq">FAQ</a></li>
@@ -45,7 +45,7 @@
       <button type="button" data-set-theme="dark" aria-label="Dark" title="Dark">☾</button>
       <button type="button" data-set-theme="system" aria-label="Match my Mac" title="Match my Mac">◐</button>
     </div>
-    <a class="btn btn-primary btn-sm" href="download/Beam-0.3.0.dmg" download data-download>Get Beam</a>
+    <a class="btn btn-primary btn-sm" href="download/Beam-0.4.0.dmg" download data-download>Get Beam</a>
   </nav>
 </header>
 
@@ -63,19 +63,21 @@
       <span class="floater tile t-brown f7">Aa</span>
       <span class="floater tile t-gray f8">◧</span>
     </div>
-    <a class="pill-link rise r0" href="#customize"><span class="tag">New</span> A settings page for every extension <span aria-hidden="true">→</span></a>
+    <a class="pill-link rise r0" href="#voice"><span class="tag">New in 0.4</span> Voice bar, smart formatting and automatic meeting notes <span aria-hidden="true">→</span></a>
+    <p class="trio rise r0"><span class="trio-item">Raycast</span><span class="trio-op" aria-hidden="true">+</span><span class="trio-item">Rectangle</span><span class="trio-op" aria-hidden="true">+</span><span class="trio-item">Wispr Flow</span><span class="trio-op" aria-hidden="true">=</span><span class="trio-beam">one app</span></p>
     <h1 class="hero-title">
       <span class="line rise r1">Press <kbd class="key">⌥</kbd><kbd class="key key-wide">Space</kbd>.</span>
       <span class="line rise r2">Type <span class="chip chip-type">saf</span> open.</span>
       <span class="line rise r3">Type <span class="chip chip-at">@clip</span> paste.</span>
       <span class="line rise r4">Ask <span class="tile tile-ai" aria-hidden="true">✦</span> <span class="grad">anything.</span></span>
     </h1>
-    <p class="lede rise r5">Beam is one bar for everything on your Mac. Open apps, find files, search everything you copied, snap windows into place, ask the AI model you like and automate the dull parts. It's written in Swift, opens instantly, and keeps your data on your Mac.</p>
+    <p class="lede rise r5">Beam brings a Raycast-style launcher, Rectangle-style window snapping and Wispr Flow-style voice typing together in one fast, native app. Add clipboard history, AI, meeting notes and automations, and that's a drawer of apps you no longer need. It's written in Swift, opens instantly, and never collects your data.</p>
     <div class="cta-row rise r6">
-      <a class="btn btn-primary btn-shine" href="download/Beam-0.3.0.dmg" download data-download>Download for Mac</a>
-      <a class="btn btn-ghost" href="#try">Try it here <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-primary btn-shine" href="download/Beam-0.4.0.dmg" download data-download>Download for Mac</a>
+      <a class="btn btn-ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour</a>
     </div>
     <p class="fine rise r6">macOS 14 Sonoma or later · Native Swift and SwiftUI · No account needed</p>
+    <p class="os-note rise r6" id="os-note" role="note" hidden></p>
 
     <div class="demo rise r7" id="demo">
       <div class="demo-glow" aria-hidden="true"></div>
@@ -108,6 +110,21 @@
     <div><b><span class="count" data-to="17">17</span></b><span>kinds of automation step</span></div>
     <div><b><span class="count" data-to="12">12</span></b><span>apps it can replace</span></div>
     <div><b><span class="count" data-to="0">0</span></b><span>accounts needed</span></div>
+  </section>
+
+  <!-- TOUR -->
+  <section class="section tour" id="tour">
+    <p class="eyebrow"><span>▶</span> The tour</p>
+    <h2>Two minutes. <span class="muted">Everything Beam does.</span></h2>
+    <p class="sub">A narrated walkthrough: why it's fast, the launcher, window snapping, voice typing, AI, meeting notes and privacy.</p>
+    <div class="video-frame">
+      <video id="tour-video" controls preload="metadata" playsinline poster="media/beam-tour.jpg" width="1280" height="720">
+        <source src="media/beam-tour.mp4" type="video/mp4">
+        <track kind="captions" src="media/beam-tour.vtt" srclang="en" label="English" default>
+        Your browser can't play this video. <a href="media/beam-tour.mp4">Download the tour</a>.
+      </video>
+    </div>
+    <p class="fine center">1 min 54 s · captions on · <a href="media/beam-tour.vtt">read the transcript</a></p>
   </section>
 
   <!-- TRY IT -->
@@ -164,6 +181,90 @@
         <div class="link-out"><code id="link-out"></code><button type="button" class="btn btn-sm btn-primary" id="link-copy">Copy</button></div>
         <p class="play-foot" id="link-stats" aria-live="polite"></p>
       </div>
+    </div>
+  </section>
+
+  <!-- VOICE -->
+  <section class="section voice" id="voice">
+    <p class="eyebrow"><span>★</span> Beam Voice</p>
+    <h2>Don't type it. <span class="grad">Say it.</span></h2>
+    <p class="sub">Talk in any app and Beam types finished, punctuated text right where your cursor is. A tiny bar at the bottom of your screen shows when it's listening.</p>
+    <div class="voice-modes">
+      <article class="mode-card">
+        <div class="mode-keys" aria-hidden="true"><kbd>fn</kbd><span class="mode-word">hold, talk, let go</span></div>
+        <h3>Hold to talk</h3>
+        <p>Hold <kbd>fn</kbd> and speak. Let go and your words appear in the text box you're in.</p>
+      </article>
+      <article class="mode-card">
+        <div class="mode-keys" aria-hidden="true"><kbd>fn</kbd><kbd>fn</kbd><span class="mode-word">then</span><kbd>⏎</kbd></div>
+        <h3>Hands-free</h3>
+        <p>Double-tap <kbd>fn</kbd> and talk as long as you like. Press <kbd>Return</kbd> to drop the text into the box you started in, even if you clicked somewhere else. <kbd>Esc</kbd> cancels.</p>
+      </article>
+    </div>
+
+    <div class="vscreen" id="vscreen" aria-hidden="true">
+      <div class="vscreen-app">
+        <div class="vscreen-title">#launch-team</div>
+        <div class="vscreen-msg">Priya: Is the launch still on for Friday?</div>
+        <div class="vscreen-box"><span id="vscreen-text"></span><i class="vscreen-caret"></i></div>
+      </div>
+      <div class="vscreen-key" id="vscreen-key">fn</div>
+      <div class="vbar" id="vbar">
+        <span class="vbar-x">×</span>
+        <span class="vbar-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="vbar-hint">⏎ insert</span>
+        <span class="vbar-ok">✓</span>
+      </div>
+    </div>
+
+    <div class="fmt" id="fmt">
+      <div class="fmt-col">
+        <label class="fmt-label" for="fmt-in">Say it messy</label>
+        <textarea id="fmt-in" maxlength="600" rows="5" spellcheck="false">um so the the launch is gonna slip to Friday sorry Monday new line can you tell the team question mark</textarea>
+        <div class="fmt-samples" role="group" aria-label="Examples">
+          <button type="button" data-fmt="let's meet on Friday no wait Monday at ten">Correction</button>
+          <button type="button" data-fmt="groceries new line bullet point milk bullet point eggs bullet point coffee">Bullet list</button>
+          <button type="button" data-fmt="number one ship the fix number two update the docs number three tell support">Numbered list</button>
+          <button type="button" data-fmt="send the invoice to john at gmail dot com please">Email</button>
+          <button type="button" data-fmt="I'll call you at five. Scratch that. I'll call you tomorrow morning">Scratch that</button>
+        </div>
+      </div>
+      <div class="fmt-col">
+        <div class="fmt-head">
+          <span class="fmt-label" id="fmt-out-label">What Beam types</span>
+          <div class="seg" role="group" aria-label="Writing style">
+            <button type="button" data-style="formal" aria-pressed="true">Formal</button>
+            <button type="button" data-style="casual" aria-pressed="false">Casual</button>
+            <button type="button" data-style="veryCasual" aria-pressed="false">Very casual</button>
+          </div>
+        </div>
+        <output class="fmt-out" id="fmt-out" for="fmt-in" aria-labelledby="fmt-out-label" aria-live="polite"></output>
+        <ul class="fmt-tags" id="fmt-tags" aria-label="What changed"></ul>
+        <p class="fine">This runs in your browser with the same rules Beam uses on your Mac.</p>
+      </div>
+    </div>
+
+    <ul class="ticks stagger voice-ticks">
+      <li><b>Works in every app.</b> Mail, Slack, Notion, your code editor and the browser.</li>
+      <li><b>Cleans up as you speak.</b> Drops ums and repeated words, applies “sorry, I mean…” corrections, and turns “new line”, “bullet point” and “question mark” into formatting.</li>
+      <li><b>The right tone for each app.</b> Casual in Messages and Slack, formal in Mail and documents. Or choose one.</li>
+      <li><b>Learns your words.</b> Teach it names and phrases, like “my LinkedIn” → your profile link.</li>
+      <li><b>Never touches your clipboard.</b> Beam types the text itself, and never types into password fields.</li>
+      <li><b>Talk to the AI too.</b> Click the mic or press <kbd>⌘D</kbd> in Beam's AI chat.</li>
+    </ul>
+
+    <div class="meet-block">
+      <div>
+        <h3>Meetings, handled.</h3>
+        <p>When a call starts in Zoom, Google Meet, Teams, FaceTime, Webex, Slack or Discord, Beam notices and offers to transcribe it, or starts on its own if you choose. It captures both sides of the conversation. When the call ends, it writes up the decisions and action items, ready to add to Tasks in one click.</p>
+        <ul class="ticks compact">
+          <li>Spots calls in apps and in browser tabs</li>
+          <li>Notes written on your Mac, or by your own AI model</li>
+          <li>Transcripts are stored only on your Mac</li>
+        </ul>
+        <p class="fine">Always let people know when you're transcribing a call.</p>
+      </div>
+      <img class="rounded" src="assets/meetings-live.jpg" alt="A live meeting transcript in Beam with both sides of the call" width="2000" height="1360" loading="lazy">
     </div>
   </section>
 
@@ -228,11 +329,11 @@
     </div>
     <div class="grid grid-2 stagger">
       <article class="card wide">
-        <h3>Beam Voice</h3>
-        <p>Hold a key anywhere and talk. Beam types what you say into the app you're in, and can tidy it up with your AI model.</p>
+        <h3>Ask by voice</h3>
+        <p>Click the mic in the chat box, or next to Quick AI in the launcher, and just ask. Your words appear as you speak. Press <kbd>⌘D</kbd> to start or stop.</p>
         <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </article>
-      <article class="card wide"><h3>Meeting notes</h3><p>When a call starts, Beam can offer to transcribe it, then give you a summary and action items afterwards.</p><img class="rounded" src="assets/meetings-live.jpg" alt="A live meeting transcript in Beam" width="2000" height="1360" loading="lazy"></article>
+      <article class="card wide"><h3>Meeting notes</h3><p>Beam spots calls on its own, transcribes both sides and writes the decisions and action items when the call ends.</p><img class="rounded" src="assets/meetings-live.jpg" alt="A live meeting transcript in Beam" width="2000" height="1360" loading="lazy"></article>
     </div>
   </section>
 
@@ -333,8 +434,18 @@
 
   <!-- REPLACES -->
   <section class="section" id="replaces">
-    <p class="eyebrow"><span>07</span> One app</p>
-    <h2>One bar, instead of a drawer of apps.</h2>
+    <p class="eyebrow"><span>07</span> Three in one</p>
+    <h2>Raycast + Rectangle + Wispr Flow. <span class="muted">One app.</span></h2>
+    <p class="sub">The parts of each you use every day, built into one fast bar, plus a lot more.</p>
+    <div class="grid grid-3 stagger trio-cards">
+      <article class="card"><p class="trio-like">Like Raycast</p><h3>The launcher</h3>
+        <ul class="ticks compact"><li>Apps, files and system commands</li><li>Clipboard history and snippets</li><li>Calculator, units, emoji, colour picker</li><li>Quick AI and extensions</li></ul></article>
+      <article class="card"><p class="trio-like">Like Rectangle</p><h3>Window snapping</h3>
+        <ul class="ticks compact"><li>Halves, thirds and quarters</li><li>Maximise and centre</li><li><kbd>⌃</kbd><kbd>⌥</kbd> + arrow keys, all changeable</li></ul></article>
+      <article class="card"><p class="trio-like">Like Wispr Flow</p><h3>Voice typing</h3>
+        <ul class="ticks compact"><li>Hold <kbd>fn</kbd>, or double-tap and press <kbd>⏎</kbd></li><li>Fillers, corrections and lists handled</li><li>A small voice bar at the bottom of the screen</li><li>Meeting transcripts and notes</li></ul></article>
+    </div>
+    <p class="fine center trademark">Raycast, Rectangle and Wispr Flow are trademarks of their owners. Beam is an independent app and isn't affiliated with them.</p>
     <div class="orbit" aria-hidden="true">
       <div class="ring ring-1">
         <span class="orb"><span>App launcher</span></span><span class="orb"><span>Clipboard manager</span></span><span class="orb"><span>Window manager</span></span><span class="orb"><span>Snippet expander</span></span><span class="orb"><span>Colour picker</span></span><span class="orb"><span>Focus timer</span></span>
@@ -353,12 +464,18 @@
   <!-- PRIVACY -->
   <section class="section alt" id="privacy">
     <p class="eyebrow"><span>08</span> Privacy</p>
-    <h2>Your Mac, your data.</h2>
+    <h2>Your data stays yours.</h2>
+    <p class="sub">Beam doesn't collect, upload or sell anything you do. There's no Beam account, no analytics in the app, and no Beam server to send anything to.</p>
     <div class="grid grid-3 stagger">
-      <article class="card"><span class="tile t-green">⌂</span><h3>Stored locally</h3><p>Clipboard history, notes, snippets and usage stay on your Mac in a database only your user account can read.</p></article>
+      <article class="card"><span class="tile t-green">⌂</span><h3>Stored only on your Mac</h3><p>Clipboard history, notes, snippets, dictation and meeting transcripts stay on your Mac in a database only your user account can read. Delete them any time.</p></article>
       <article class="card"><span class="tile t-gray">⚿</span><h3>Keys in the Keychain</h3><p>AI and API keys live in the macOS Keychain. They're never written to settings or included in exports.</p></article>
       <article class="card"><span class="tile t-blue">⇢</span><h3>No middleman</h3><p>No Beam account and no tracking. AI requests go straight from your Mac to the provider you choose, over HTTPS.</p></article>
     </div>
+    <div class="promise">
+      <span class="tile t-green" aria-hidden="true">✓</span>
+      <p><b>Our promise:</b> Beam never collects your data. What you type, copy, say and record is yours, and it stays on your Mac.</p>
+    </div>
+    <p class="fine center">When you use AI features, only what you send goes to the provider you picked. Speech is recognised on your Mac when your language supports it; otherwise macOS uses Apple's speech service.</p>
   </section>
 
   <!-- PRICING -->
@@ -373,18 +490,19 @@
       <p class="price"><span class="amount">Free</span> <span class="period">during the beta</span></p>
       <ul class="ticks compact">
         <li>Launcher, clipboard, snippets, files and windows</li>
-        <li>AI chat, Quick AI, Voice and meeting notes (bring your own key or local model)</li>
+        <li>Voice typing with on-device formatting, and automatic meeting notes</li>
+        <li>AI chat and Quick AI (bring your own key or a local model)</li>
         <li>Automations, developer tools and extensions</li>
         <li>No account, no subscription</li>
       </ul>
-      <a class="btn btn-primary btn-block btn-shine" id="download" href="download/Beam-0.3.0.dmg" download data-download>Download for Mac</a>
-      <p class="fine">Version 0.3.0 · 7.8 MB disk image · Apple Silicon and Intel · macOS 14 Sonoma or later</p>
+      <a class="btn btn-primary btn-block btn-shine" id="download" href="download/Beam-0.4.0.dmg" download data-download>Download for Mac</a>
+      <p class="fine">Version 0.4.0 · 7.9 MB disk image · Apple Silicon and Intel · macOS 14 Sonoma or later</p>
       <ol class="install-steps">
-        <li>Open <b>Beam-0.3.0.dmg</b> and drag Beam into Applications.</li>
+        <li>Open <b>Beam-0.4.0.dmg</b> and drag Beam into Applications.</li>
         <li>Open Beam. If macOS says it can't verify the developer, go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.</li>
         <li>Press <kbd>⌥</kbd> <kbd>Space</kbd>.</li>
       </ol>
-      <p class="fine sha">SHA-256 <code>2ce011ea96df947a22f609e9a4e3db7034f98c683868db478d2cb2a0cd94dd98</code></p>
+      <p class="fine sha">SHA-256 <code>0c5d1d2c9cb0089dbeaef9f9faf919904409b04cf337514e311e5700165b4ca0</code></p>
     </div>
   </section>
 
@@ -393,13 +511,15 @@
     <p class="eyebrow"><span>10</span> FAQ</p>
     <h2>Questions, answered.</h2>
     <div class="faq stagger">
+      <details><summary>Does Beam work on Windows, Linux or my phone?</summary><div class="faq-body"><p>No. Beam is a Mac app for macOS 14 Sonoma or later, on Apple Silicon and Intel. If you visit on another device, the download buttons give you a link to open on your Mac instead.</p></div></details>
+      <details><summary>How do I dictate?</summary><div class="faq-body"><p>Hold <kbd>fn</kbd>, speak and let go. For longer thoughts, double-tap <kbd>fn</kbd>, talk, then press <kbd>Return</kbd> to insert the text into the box you started in. <kbd>Esc</kbd> cancels. In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing” so macOS doesn't use the key for something else.</p></div></details>
       <details><summary>How do I open Beam?</summary><div class="faq-body"><p>Press ⌥ Space from anywhere. You can change the shortcut in Settings → Shortcuts, and drag the bar wherever you like. Beam remembers where you left it.</p></div></details>
       <details><summary>Do I need an AI subscription?</summary><div class="faq-body"><p>No. Everything outside the AI features works without one. For AI, add a key from any supported provider, or run a free open-weight model locally with Ollama or LM Studio.</p></div></details>
       <details><summary>Which permissions does Beam ask for, and why?</summary><div class="faq-body"><p>Accessibility, to move windows, paste into apps and search menus. Microphone, only if you use Voice or meeting notes. Beam asks when you first use a feature, not all at once.</p></div></details>
       <details><summary>Why does macOS warn me the first time I open it?</summary><div class="faq-body"><p>Beam isn't notarised by Apple yet, so the first time you open it macOS asks you to confirm. Go to System Settings → Privacy &amp; Security, scroll down and click <b>Open Anyway</b>, then confirm. After that it opens normally. On macOS 14, you can instead Control-click Beam in Applications and choose Open.</p></div></details>
       <details><summary>Can I move my settings to another Mac?</summary><div class="faq-body"><p>Yes. Settings → Advanced exports an encrypted file protected by a passphrase you choose. API keys are never included.</p></div></details>
       <details><summary>Who makes Beam?</summary><div class="faq-body"><p>Beam is designed and developed by Likhith Raju P. See more projects on <a href="https://github.com/likhithrajudev" rel="author noopener" target="_blank">GitHub</a>.</p></div></details>
-      <details><summary>Does Beam send my data anywhere?</summary><div class="faq-body"><p>Only when you use AI or a web feature, and only to the service you picked. Beam has no analytics and no account.</p></div></details>
+      <details><summary>Does Beam send my data anywhere?</summary><div class="faq-body"><p>No. Beam doesn't collect, upload or sell your data, and everything it saves (clipboard history, notes, dictation, meeting transcripts) is stored only on your Mac. When you use AI or a web feature, only what you send goes to the service you picked. Beam has no analytics, no account and no server.</p></div></details>
     </div>
   </section>
 
@@ -407,7 +527,7 @@
     <div class="final-glow" aria-hidden="true"></div>
     <img class="bob" src="assets/icon.png" alt="" width="88" height="88">
     <h2>Everything, one keystroke away.</h2>
-    <a class="btn btn-primary btn-shine" href="download/Beam-0.3.0.dmg" download data-download>Get Beam</a>
+    <a class="btn btn-primary btn-shine" href="download/Beam-0.4.0.dmg" download data-download>Get Beam</a>
   </section>
 </main>
 
@@ -421,14 +541,14 @@
   <form method="dialog" class="install-close-form"><button class="install-close" aria-label="Close">×</button></form>
   <img src="assets/icon.png" alt="" width="64" height="64" class="install-icon">
   <h2 id="install-title">Your download has started</h2>
-  <p class="muted">Beam 0.3.0 · 7.8 MB · Apple Silicon and Intel</p>
+  <p class="muted">Beam 0.4.0 · 7.9 MB · Apple Silicon and Intel</p>
   <ol class="install-flow">
-    <li><span class="step-n">1</span><div><b>Open Beam-0.3.0.dmg</b><small>It's in your Downloads folder.</small></div></li>
+    <li><span class="step-n">1</span><div><b>Open Beam-0.4.0.dmg</b><small>It's in your Downloads folder.</small></div></li>
     <li><span class="step-n">2</span><div><b>Drag Beam onto Applications</b><small>The window shows you where.</small></div></li>
     <li><span class="step-n">3</span><div><b>Open Beam, then click Open Anyway</b><small>First time only: System Settings → Privacy &amp; Security. Beam isn't notarised by Apple yet.</small></div></li>
     <li><span class="step-n">4</span><div><b>Press <kbd>⌥</kbd> <kbd>Space</kbd></b><small>That's it. Hold Fn to dictate anywhere.</small></div></li>
   </ol>
-  <p class="fine">Download didn't start? <a href="download/Beam-0.3.0.dmg" download>Try again</a></p>
+  <p class="fine">Download didn't start? <a href="download/Beam-0.4.0.dmg" download>Try again</a></p>
 </dialog>
 
 <div class="demo-toast page-toast" id="page-toast" role="status" aria-live="polite"></div>
@@ -436,7 +556,7 @@
 <div class="buybar" id="buybar" aria-hidden="true">
   <img src="assets/icon.png" alt="" width="34" height="34">
   <div><b>Beam for Mac</b><span>macOS 14 or later</span></div>
-  <a class="btn btn-primary btn-sm" href="download/Beam-0.3.0.dmg" download data-download tabindex="-1">Get Beam</a>
+  <a class="btn btn-primary btn-sm" href="download/Beam-0.4.0.dmg" download data-download tabindex="-1">Get Beam</a>
 </div>
 </body>
 </html>

@@ -52,9 +52,13 @@
     setUpTabs();
     setUpCode();
     setUpMarquee();
+    setUpPlatform();
     setUpPlayground();
     setUpShortcuts();
     setUpDownloads();
+    setUpFormatter();
+    setUpVoiceScreen();
+    setUpTour();
     setUpReveal();
     Stats.init();
   });
@@ -752,8 +756,11 @@
       rec.continuous = true;
       rec.onresult = (e) => {
         let text = "";
-        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
-        box.value = (base + text.trim().replace(/^./, (c) => c.toUpperCase())).slice(0, 4000);
+        let done = true;
+        for (let i = 0; i < e.results.length; i++) { text += e.results[i][0].transcript; done = done && e.results[i].isFinal; }
+        // Finished speech goes through the same formatting rules as Beam on the Mac.
+        const shown = done ? BeamFormat.format(text, "formal") : text.trim().replace(/^./, (c) => c.toUpperCase());
+        box.value = (base + shown).slice(0, 4000);
         box.scrollTop = box.scrollHeight;
       };
       rec.onerror = (e) => {
@@ -851,6 +858,7 @@
 
   // ---------- Downloads: start the file and show the install guide ----------
   function setUpDownloads() {
+    if (document.documentElement.dataset.os === "other") return;   // setUpPlatform handles these buttons
     const dialog = $("#install");
     $$("[data-download]").forEach((a) => a.addEventListener("click", () => {
       const sec = a.closest("section[id]");
@@ -858,6 +866,227 @@
       if (dialog && typeof dialog.showModal === "function" && !dialog.open) setTimeout(() => dialog.showModal(), 250);
     }));
     if (dialog) dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  }
+
+  // ---------- Platform: download buttons only for Macs ----------
+  function isMac() {
+    const data = navigator.userAgentData;
+    if (data && data.platform) return data.platform === "macOS";
+    const ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(ua)) return false;
+    // iPadOS Safari presents itself as a Mac; touch support gives it away.
+    return /Macintosh|Mac OS X/.test(ua) && !(navigator.maxTouchPoints > 1);
+  }
+  function platformName() {
+    const ua = navigator.userAgent || "";
+    const p = (navigator.userAgentData && navigator.userAgentData.platform) || "";
+    if (/Android/i.test(ua) || p === "Android") return "Android";
+    if (/iPhone|iPod/.test(ua)) return "an iPhone";
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "an iPad";
+    if (/Windows/i.test(ua) || p === "Windows") return "Windows";
+    if (/CrOS/.test(ua) || p === "Chrome OS") return "ChromeOS";
+    if (/Linux/i.test(ua) || p === "Linux") return "Linux";
+    return "this device";
+  }
+  function setUpPlatform() {
+    if (isMac()) { document.documentElement.dataset.os = "mac"; return; }
+    document.documentElement.dataset.os = "other";
+    const url = location.origin + location.pathname;
+    const name = platformName();
+    const note = $("#os-note");
+    if (note) {
+      note.textContent = "Beam is a Mac app. You're on " + name + ", so the download buttons give you a link to open on your Mac.";
+      note.hidden = false;
+    }
+    const send = async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: "Beam for Mac", text: "Get Beam on my Mac", url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(url); flashToast("Link copied. Open it on your Mac to download Beam."); }
+      catch (_) { flashToast("Open " + url + " on your Mac to download Beam."); }
+    };
+    $$("[data-download]").forEach((a) => {
+      a.removeAttribute("download");
+      a.setAttribute("href", url);
+      a.classList.add("btn-other");
+      a.setAttribute("aria-describedby", "os-note");
+      a.textContent = a.closest(".nav, .buybar") ? "Send to Mac" : "Get the link for your Mac";
+      a.addEventListener("click", (e) => { e.preventDefault(); send(); });
+    });
+  }
+
+  // ---------- Dictation formatting (same rules as Beam's on-device formatter) ----------
+  const BeamFormat = (() => {
+    const sub = (t, re, rep) => t.replace(re, rep);
+    function scratchThat(input) {
+      let t = input;
+      const re = /\b(?:scratch|delete|strike) that\b[.,!]?/i;
+      let m;
+      while ((m = re.exec(t))) {
+        const before = t.slice(0, m.index).replace(/[ ,]+$/, "");
+        const after = t.slice(m.index + m[0].length).replace(/^[ .]+/, "");
+        const lastBreak = Math.max(before.lastIndexOf("."), before.lastIndexOf("!"), before.lastIndexOf("?"), before.lastIndexOf("\n"));
+        const current = before.slice(lastBreak + 1);
+        let kept;
+        if (!current.trim()) {
+          const body = lastBreak >= 0 ? before.slice(0, lastBreak) : "";
+          const prev = Math.max(body.lastIndexOf("."), body.lastIndexOf("!"), body.lastIndexOf("?"), body.lastIndexOf("\n"));
+          kept = prev >= 0 ? body.slice(0, prev + 1) + " " : " ";
+        } else {
+          kept = lastBreak >= 0 ? before.slice(0, lastBreak + 1) + " " : " ";
+        }
+        t = kept + after;
+      }
+      return t;
+    }
+    function corrections(input) {
+      let t = input;
+      const re = /[\s,.]*\b(no wait|wait no|actually wait|actually no|or rather|sorry|i mean)\b[,.]?\s+(?=[a-z0-9])/gi;
+      let from = 0, m;
+      re.lastIndex = 0;
+      while ((re.lastIndex = from, m = re.exec(t))) {
+        const marker = m[1].toLowerCase();
+        const strong = ["no wait", "wait no", "actually wait", "actually no", "or rather"].includes(marker);
+        const before = t.slice(0, m.index), after = t.slice(m.index + m[0].length);
+        const correction = after.split(/[.!?\n]/)[0];
+        const cWords = correction.split(" ").filter(Boolean);
+        if (!cWords.length) break;
+        const first = cWords[0].toLowerCase().replace(/[^\w']/g, "");
+        const reachesEnd = after.length === correction.length || /[.!?\n]/.test(after.charAt(correction.length));
+        const words = before.split(" ").filter(Boolean);
+        const start = Math.max(0, words.length - 8);
+        let hit = -1;
+        for (let i = words.length - 1; i >= start; i--) if (words[i].toLowerCase().replace(/[^\w']/g, "") === first) { hit = i; break; }
+        if (hit >= 0) {
+          const kept = words.slice(0, hit).join(" ");
+          t = " " + kept + " " + after; from = kept.length + 2;
+        } else if (words.length && (strong || (cWords.length <= 3 && reachesEnd))) {
+          // No repeated word to anchor on: the fix replaces the single word just before it.
+          const kept = words.slice(0, -1).join(" ");
+          t = " " + kept + " " + after; from = kept.length + 2;
+        } else {
+          from = m.index + m[0].length;
+        }
+      }
+      return t;
+    }
+    function numbered(input) {
+      const nums = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+      const re = /[\s,.]*\bnumber (one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b[\s,.:]*/gi;
+      const matches = input.match(re);
+      if (!matches || matches.length < 2) return input;
+      return input.replace(re, (_, w) => "\n" + (nums[w.toLowerCase()] || parseInt(w, 10) || 1) + ". ");
+    }
+    function capitalize(input) {
+      let out = "", capNext = true, lineStart = true, afterStop = false;
+      for (const ch of input) {
+        if (afterStop) { afterStop = false; if (/\s/.test(ch)) capNext = true; else if (!"”)\"".includes(ch)) capNext = false; }
+        if (capNext && /\p{L}/u.test(ch)) { out += ch.toUpperCase(); capNext = false; lineStart = false; continue; }
+        out += ch;
+        if (ch === "\n") { capNext = true; lineStart = true; continue; }
+        if (".!?".includes(ch)) afterStop = true;
+        else if (lineStart && (ch === "-" || /\d/.test(ch) || ch === " ")) { /* list marker */ }
+        else if (!/\s/.test(ch) && ch !== "“" && ch !== "(") { capNext = false; lineStart = false; }
+      }
+      return out;
+    }
+    function format(raw, style) {
+      const changes = new Set();
+      let t = " " + String(raw).replace(/\r/g, "") + " ";
+      const mark = (name, fn) => { const before = t; t = fn(t); if (t !== before) changes.add(name); };
+      const commands = [
+        [/[\s,.]*\bnew paragraph\b[\s,.]*/gi, "\n\n", "New lines"], [/[\s,.]*\b(?:new|next) line\b[\s,.]*/gi, "\n", "New lines"],
+        [/[\s,.]*\b(?:new |next )?bullet(?: point)?\b[\s,.:]*/gi, "\n- ", "Bullet list"],
+        [/[\s,.]*\bquestion mark\b[.,]?/gi, "?", "Spoken punctuation"], [/[\s,.]*\bexclamation (?:mark|point)\b[.,]?/gi, "!", "Spoken punctuation"],
+        [/[\s,.]*\bfull stop\b[.,]?/gi, ".", "Spoken punctuation"], [/[\s,.]*\bperiod[.,]?(?=\s*$)/gi, ".", "Spoken punctuation"],
+        [/[\s,]*\bcomma\b[.,]?/gi, ",", "Spoken punctuation"], [/[\s,.]*\bsemicolon\b[.,]?/gi, ";", "Spoken punctuation"],
+        [/[\s,.]*\b(?:dot dot dot|ellipsis)\b[.,]?/gi, "…", "Spoken punctuation"],
+      ];
+      for (const [re, rep, name] of commands) mark(name, (x) => x.replace(re, rep));
+      mark("Numbered list", numbered);
+      mark("Took back a sentence", scratchThat);
+      mark("Correction applied", corrections);
+      mark("Fillers removed", (x) => sub(x, /(^|[\s,.])(?:um+|uh+|erm+|uhm+|hmm+)(?=[\s,.!?]|$)[,.]?/gi, "$1"));
+      mark("Repeats removed", (x) => sub(x, /\b(?!(?:had|that|is)\b)([a-z']+)(?:[ \t,]+\1\b)+/gi, "$1"));
+      mark("Email address", (x) => sub(x, /\b([a-z0-9._-]+) at ([a-z0-9-]+) dot (com|org|net|io|in|dev|co|ai|app|edu|me)\b/gi, "$1@$2.$3"));
+      mark("Web address", (x) => sub(x, /\b([a-z0-9-]+) dot (com|org|net|io|in|dev|ai|app|me)\b/gi, "$1.$2"));
+      const tidy = [[/[ \t]{2,}/g, " "], [/[ \t]+([,.!?;:)”…])/g, "$1"], [/([(“])[ \t]+/g, "$1"], [/[ \t]*\n[ \t]*/g, "\n"], [/\n{3,}/g, "\n\n"],
+        [/^[,.;:]+[ \t]*/gm, ""], [/,+([.!?])/g, "$1"], [/([,;])\1+/g, "$1"], [/([.!?])[,.]+/g, "$1"], [/([,;!?])(?=[A-Za-z])/g, "$1 "]];
+      for (const [re, rep] of tidy) t = t.replace(re, rep);
+      t = t.trim().replace(/^[,.;:]+\s*/, "");
+      t = t.replace(/(?<![\w'])i(?=(?:'(?:m|ll|ve|d|s))?(?![\w']))/g, "I");
+      t = capitalize(t);
+      if (style === "formal") {
+        // Every full sentence line ends with a full stop; list items and short labels don't.
+        t = t.split("\n").map((line) => (!/^(-|\d+\.) /.test(line) && line.split(" ").length >= 3 && /[\p{L}\p{N}]$/u.test(line) ? line + "." : line)).join("\n");
+      } else if (style === "casual" || style === "veryCasual") {
+        if (t.endsWith(".") && !t.endsWith("..")) t = t.slice(0, -1);
+        if (style === "veryCasual") t = t.replace(/(^|[.!?]\s+|\n(?:- |\d+\. )?)([A-Z])(?![A-Z'’])/g, (_, a, b) => a + (b === "I" ? "I" : b.toLowerCase()));
+      }
+      return { text: t, changes: [...changes] };
+    }
+    return { format: (raw, style) => format(raw, style).text, explain: format };
+  })();
+
+  function setUpFormatter() {
+    const input = $("#fmt-in"), out = $("#fmt-out"), tags = $("#fmt-tags");
+    if (!input || !out) return;
+    let style = "formal", counted = false;
+    const render = () => {
+      const r = BeamFormat.explain(input.value, style);
+      out.textContent = r.text || "…";
+      tags.replaceChildren(...r.changes.map((c) => { const li = document.createElement("li"); li.textContent = c; return li; }));
+    };
+    input.addEventListener("input", () => {
+      render();
+      if (!counted) { counted = true; Stats.event("playground", { tab: "format" }); }
+    });
+    $$("#fmt [data-fmt]").forEach((b) => b.addEventListener("click", () => { input.value = b.dataset.fmt; render(); }));
+    $$("#fmt [data-style]").forEach((b) => b.addEventListener("click", () => {
+      style = b.dataset.style;
+      $$("#fmt [data-style]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    }));
+    render();
+  }
+
+  // ---------- Voice bar demo: hold fn, then double-tap fn and press Return ----------
+  function setUpVoiceScreen() {
+    const screen = $("#vscreen"), textEl = $("#vscreen-text"), key = $("#vscreen-key"), bar = $("#vbar");
+    if (!screen) return;
+    const first = "Can you let the team know the launch moves to Monday? ";
+    const second = "We'll share a firm timeline by Thursday.";
+    if (reduce) { textEl.textContent = first + second; return; }
+    let timers = [], running = false;
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const type = (str, from, ms) => { for (let i = 1; i <= str.length; i++) at(from + (ms / str.length) * i, () => { textEl.textContent = textEl.dataset.base + str.slice(0, i); }); };
+    const cycle = () => {
+      timers.forEach(clearTimeout); timers = [];
+      textEl.textContent = ""; textEl.dataset.base = "";
+      screen.className = "vscreen"; key.textContent = "fn";
+      at(900, () => { screen.classList.add("hold"); key.textContent = "fn held"; });
+      at(1100, () => screen.classList.add("listening"));
+      at(3200, () => { screen.classList.remove("hold", "listening"); key.textContent = "fn"; });
+      type(first, 3300, 1300);
+      at(5600, () => { textEl.dataset.base = first; key.textContent = "fn fn"; screen.classList.add("tap"); });
+      at(5900, () => { screen.classList.remove("tap"); screen.classList.add("listening", "handsfree"); key.textContent = "hands-free"; });
+      at(8600, () => { key.textContent = "⏎"; screen.classList.add("tap"); });
+      at(8800, () => { screen.classList.remove("listening", "handsfree", "tap"); key.textContent = "fn"; });
+      type(second, 8900, 900);
+      at(12500, () => { if (running) cycle(); });
+    };
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries.some((e) => e.isIntersecting);
+      if (visible && !running) { running = true; cycle(); }
+      else if (!visible && running) { running = false; timers.forEach(clearTimeout); timers = []; }
+    }, { threshold: 0.35 });
+    io.observe(screen);
+  }
+
+  function setUpTour() {
+    const v = $("#tour-video");
+    if (!v) return;
+    v.addEventListener("play", () => Stats.event("playground", { tab: "tour" }), { once: true });
   }
 
   // ---------- Privacy-friendly stats (no cookies, no storage) ----------

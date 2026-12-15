@@ -1,0 +1,94 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.226
+Meet Beam.
+
+2
+00:00:01.226 --> 00:00:10.171
+It brings a Raycast style launcher, Rectangle style window snapping, and Wispr Flow style voice typing together, in one small app for your Mac.
+
+3
+00:00:10.921 --> 00:00:13.937
+Beam is written in native Swift, not a web wrapper.
+
+4
+00:00:13.937 --> 00:00:21.212
+The whole download is under ten megabytes, it opens the moment you press Option Space, and almost everything works offline.
+
+5
+00:00:21.962 --> 00:00:30.114
+Start typing to open apps, find files, do quick maths, convert units, or search the web, without touching the mouse.
+
+6
+00:00:30.864 --> 00:00:38.712
+Type the at sign for built in tools: clipboard history, snippets, notes, tasks, emoji, and a colour picker.
+
+7
+00:00:39.462 --> 00:00:45.571
+Snap any window into halves, thirds, or quarters with Control, Option, and the arrow keys.
+
+8
+00:00:46.321 --> 00:00:47.350
+Now, your voice.
+
+9
+00:00:47.350 --> 00:00:49.989
+Hold the function key, speak, and let go.
+
+10
+00:00:49.989 --> 00:00:53.141
+Beam types clean text right where your cursor is.
+
+11
+00:00:53.141 --> 00:01:00.283
+Or double tap the function key, talk hands free, and press Return to drop the text into the box you started in.
+
+12
+00:01:01.033 --> 00:01:02.720
+Beam tidies up as it types.
+
+13
+00:01:02.720 --> 00:01:11.464
+It drops the ums and repeated words, understands corrections like, sorry, I mean Monday, and turns spoken commands into new lines and lists.
+
+14
+00:01:12.214 --> 00:01:20.036
+Ask AI anything, by typing or by voice, with Claude, OpenAI, Gemini, or a free model running on your own Mac.
+
+15
+00:01:20.786 --> 00:01:22.814
+When a call starts, Beam notices.
+
+16
+00:01:22.814 --> 00:01:29.147
+It transcribes both sides, and when the call ends, it writes up the decisions and action items for you.
+
+17
+00:01:29.897 --> 00:01:36.574
+For developers, there is an API client, a database explorer, and automations that chain everything together.
+
+18
+00:01:37.324 --> 00:01:38.895
+And your data stays yours.
+
+19
+00:01:38.895 --> 00:01:41.432
+There is no Beam account and no analytics.
+
+20
+00:01:41.432 --> 00:01:47.293
+Your clipboard, notes, and transcripts are stored only on your Mac, and Beam never collects them.
+
+21
+00:01:48.043 --> 00:01:48.430
+Beam.
+
+22
+00:01:48.430 --> 00:01:51.526
+Fast, focused, and free during the beta.
+
+23
+00:01:51.526 --> 00:01:52.919
+Download it today.
+
