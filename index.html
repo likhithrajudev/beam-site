@@ -19,8 +19,8 @@
 <link rel="canonical" href="https://beam.likhithraju.in/">
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="stylesheet" href="styles.css?v=24">
-<script src="script.js?v=24" defer></script>
+<link rel="stylesheet" href="styles.css?v=25">
+<script src="script.js?v=25" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -76,7 +76,7 @@
       <a class="btn btn-primary btn-shine" href="download/Beam-0.4.0.dmg" download data-download>Download for Mac</a>
       <a class="btn btn-ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour</a>
     </div>
-    <p class="fine rise r6">macOS 14 Sonoma or later · Native Swift and SwiftUI · No account needed</p>
+    <p class="fine rise r6">macOS 14 Sonoma or later · Native Swift and SwiftUI · No account needed · <a href="#homebrew">Or use Homebrew</a></p>
     <p class="os-note rise r6" id="os-note" role="note" hidden></p>
 
     <div class="demo rise r7" id="demo">
@@ -504,6 +504,26 @@
       </ol>
       <p class="fine sha">SHA-256 <code>0c5d1d2c9cb0089dbeaef9f9faf919904409b04cf337514e311e5700165b4ca0</code></p>
     </div>
+
+    <div class="brew" id="homebrew">
+      <div class="brew-text">
+        <p class="eyebrow"><span>🍺</span> Homebrew</p>
+        <h3>Prefer the Terminal?</h3>
+        <p class="muted">One command downloads Beam from this site, checks it, and puts it in Applications.</p>
+        <div class="brew-cmd">
+          <code id="brew-cmd">brew install --cask likhithrajudev/beam/beam</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-cmd" aria-label="Copy the Homebrew command">Copy</button>
+        </div>
+        <p class="fine">Update with <code>brew upgrade --cask beam</code>. Remove with <code>brew uninstall --cask beam</code>. The first time you open Beam, click <b>Open Anyway</b> in System Settings → Privacy &amp; Security.</p>
+      </div>
+      <div class="video-frame brew-video">
+        <video controls preload="metadata" playsinline poster="media/beam-install.jpg?v=1" width="1280" height="720">
+          <source src="media/beam-install.mp4?v=1" type="video/mp4">
+          <track kind="captions" src="media/beam-install.vtt" srclang="en" label="English" default>
+          Your browser can't play this video. <a href="media/beam-install.mp4">Download the install video</a>.
+        </video>
+      </div>
+    </div>
   </section>
 
   <!-- FAQ -->
@@ -511,6 +531,7 @@
     <p class="eyebrow"><span>10</span> FAQ</p>
     <h2>Questions, answered.</h2>
     <div class="faq stagger">
+      <details><summary>Can I install Beam with Homebrew?</summary><div class="faq-body"><p>Yes. Run <code>brew install --cask likhithrajudev/beam/beam</code> in Terminal. Homebrew downloads the same disk image as the button on this page and checks its SHA-256 before installing. Update later with <code>brew upgrade --cask beam</code>.</p></div></details>
       <details><summary>Does Beam work on Windows, Linux or my phone?</summary><div class="faq-body"><p>No. Beam is a Mac app for macOS 14 Sonoma or later, on Apple Silicon and Intel. If you visit on another device, the download buttons give you a link to open on your Mac instead.</p></div></details>
       <details><summary>How do I dictate?</summary><div class="faq-body"><p>Hold <kbd>fn</kbd>, speak and let go. For longer thoughts, double-tap <kbd>fn</kbd>, talk, then press <kbd>Return</kbd> to insert the text into the box you started in. <kbd>Esc</kbd> cancels. In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing” so macOS doesn't use the key for something else.</p></div></details>
       <details><summary>How do I open Beam?</summary><div class="faq-body"><p>Press ⌥ Space from anywhere. You can change the shortcut in Settings → Shortcuts, and drag the bar wherever you like. Beam remembers where you left it.</p></div></details>

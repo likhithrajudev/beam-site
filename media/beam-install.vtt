@@ -1,0 +1,46 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.904
+Here's how to install Beam with Homebrew.
+
+2
+00:00:02.904 --> 00:00:05.208
+It takes one command, and about a minute.
+
+3
+00:00:05.958 --> 00:00:10.737
+Open Terminal, paste the install command from the Beam website, and press Return.
+
+4
+00:00:11.487 --> 00:00:19.316
+Homebrew downloads Beam from the official site, checks that the file hasn't been changed, and moves Beam into your Applications folder.
+
+5
+00:00:20.066 --> 00:00:22.300
+Beam isn't notarised by Apple yet.
+
+6
+00:00:22.300 --> 00:00:29.069
+So the first time you open it, go to System Settings, then Privacy and Security, and click Open Anyway.
+
+7
+00:00:29.819 --> 00:00:30.392
+That's it.
+
+8
+00:00:30.392 --> 00:00:33.317
+Press Option Space from anywhere, and start typing.
+
+9
+00:00:34.067 --> 00:00:36.939
+When a new version comes out, run brew upgrade.
+
+10
+00:00:36.939 --> 00:00:40.361
+And if you ever want to remove Beam, run brew uninstall.
+
+11
+00:00:41.111 --> 00:00:43.991
+Copy the command from the Beam website, and enjoy.
+

@@ -613,3 +613,15 @@ h3 { font-size: 19px; letter-spacing: -.01em; margin: 12px 0 6px; }
   .vbar-wave i, .vscreen-caret { animation: none !important; }
 }
 .btn-other { white-space: nowrap; }
+
+
+/* ---------- Homebrew ---------- */
+.brew { display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: center; max-width: 1040px; margin: 40px auto 0; padding: 28px; border-radius: 24px; background: var(--bg-alt); border: 1px solid var(--line); text-align: left; }
+.brew h3 { font-size: 26px; margin: 0 0 8px; }
+.brew .eyebrow { margin-bottom: 8px; }
+.brew-cmd { display: flex; align-items: center; gap: 8px; margin: 16px 0 12px; padding: 10px 10px 10px 16px; border-radius: 14px; background: #0d0d12; border: 1px solid rgba(124,124,255,.45); }
+.brew-cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: #e8e8f0; font: 500 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: none; padding: 0; }
+.brew-copy { flex: none; padding: 7px 14px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 600; font-size: 14px; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.brew .fine code { font-size: 12.5px; background: var(--line); padding: 1px 5px; border-radius: 5px; }
+.brew-video { margin: 0; }
+@media (max-width: 860px) { .brew { grid-template-columns: 1fr; } }

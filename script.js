@@ -59,6 +59,7 @@
     setUpFormatter();
     setUpVoiceScreen();
     setUpTour();
+    setUpCopyButtons();
     setUpReveal();
     Stats.init();
   });
@@ -1087,6 +1088,30 @@
     const v = $("#tour-video");
     if (!v) return;
     v.addEventListener("play", () => Stats.event("playground", { tab: "tour" }), { once: true });
+  }
+
+  // ---------- Copy buttons (Homebrew command) ----------
+  function setUpCopyButtons() {
+    $$("[data-copy-target]").forEach((btn) => btn.addEventListener("click", async () => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (!target) return;
+      const value = target.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(value);
+        btn.textContent = "Copied";
+        flashToast("Copied. Paste it into Terminal and press Return.");
+      } catch (_) {
+        // Clipboard blocked: select the text so it can be copied by hand.
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const selection = getSelection();
+        selection.empty();
+        selection.addRange(range);
+        flashToast("Press ⌘C to copy the command.");
+      }
+      setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+      Stats.event("download", { from: "homebrew" });
+    }));
   }
 
   // ---------- Privacy-friendly stats (no cookies, no storage) ----------
