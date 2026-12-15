@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light dark">
+<title>Beam: the fast, native launcher for your Mac</title>
+<meta name="author" content="Likhith Raju P">
+<meta name="description" content="Beam is a native macOS launcher. Open apps, find files, search your clipboard, move windows, ask any AI model and automate the boring parts, all from one bar.">
+<meta property="og:title" content="Beam: one bar for everything on your Mac">
+<meta property="og:description" content="Apps, files, clipboard, windows, AI and automations. Native Swift, private by default.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beam.likhithraju.in/">
+<meta property="og:image" content="https://beam.likhithraju.in/assets/launcher.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://beam.likhithraju.in/">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="styles.css?v=15">
+<script src="script.js?v=15" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="28" height="28"><span>Beam</span></a>
+    <ul class="nav-links">
+      <li><a href="#launcher">Launcher</a></li>
+      <li><a href="#ai">AI</a></li>
+      <li><a href="#automations">Automations</a></li>
+      <li><a href="#windows">Windows</a></li>
+      <li><a href="#developers">Developers</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="theme" role="group" aria-label="Appearance">
+      <button type="button" data-set-theme="light" aria-label="Light" title="Light">☀︎</button>
+      <button type="button" data-set-theme="dark" aria-label="Dark" title="Dark">☾</button>
+      <button type="button" data-set-theme="system" aria-label="Match my Mac" title="Match my Mac">◐</button>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#pricing">Get Beam</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="floaters" aria-hidden="true">
+      <span class="floater tile t-blue f1">◎</span>
+      <span class="floater tile t-orange f2">⎘</span>
+      <span class="floater tile t-purple f3">✦</span>
+      <span class="floater tile t-green f4">⚡</span>
+      <span class="floater tile t-cyan f5">⌕</span>
+      <span class="floater tile t-pink f6">☺</span>
+      <span class="floater tile t-brown f7">Aa</span>
+      <span class="floater tile t-gray f8">◧</span>
+    </div>
+    <a class="pill-link rise r0" href="#customize"><span class="tag">New</span> A settings page for every extension <span aria-hidden="true">→</span></a>
+    <h1 class="hero-title">
+      <span class="line rise r1">Press <kbd class="key">⌥</kbd><kbd class="key key-wide">Space</kbd>.</span>
+      <span class="line rise r2">Type <span class="chip chip-type">saf</span> open.</span>
+      <span class="line rise r3">Type <span class="chip chip-at">@clip</span> paste.</span>
+      <span class="line rise r4">Ask <span class="tile tile-ai" aria-hidden="true">✦</span> <span class="grad">anything.</span></span>
+    </h1>
+    <p class="lede rise r5">Beam is one bar for everything on your Mac. Open apps, find files, search everything you copied, snap windows into place, ask the AI model you like and automate the dull parts. It's written in Swift, opens instantly, and keeps your data on your Mac.</p>
+    <div class="cta-row rise r6">
+      <a class="btn btn-primary btn-shine" href="download/Beam-0.2.0.dmg" download>Download for Mac</a>
+      <a class="btn btn-ghost" href="#demo">Try it here <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="fine rise r6">macOS 14 Sonoma or later · Native Swift and SwiftUI · No account needed</p>
+
+    <div class="demo rise r7" id="demo">
+      <div class="demo-glow" aria-hidden="true"></div>
+      <div class="demo-window">
+        <div class="demo-bar">
+          <img src="assets/icon.png" alt="" width="30" height="30">
+          <label class="sr-only" for="demo-input">Try the Beam bar: type to search</label>
+          <input id="demo-input" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="Search apps, files and commands…" aria-describedby="demo-help">
+          <span class="demo-ai">✦ Quick AI <kbd>⇥</kbd></span>
+        </div>
+        <ul class="demo-results" id="demo-results" aria-live="polite"></ul>
+        <div class="demo-foot"><span id="demo-help">↑↓ to move · ↵ to open · type @ for extensions</span><span><b>Open</b> <kbd>↵</kbd> · Actions <kbd>⌘K</kbd></span></div>
+        <div class="demo-toast" id="demo-toast" role="status"></div>
+      </div>
+      <div class="demo-hints" aria-label="Try one of these">
+        <button type="button" data-q="saf">saf</button>
+        <button type="button" data-q="@">@</button>
+        <button type="button" data-q="= 24*7+18">= 24*7+18</button>
+        <button type="button" data-q="define serendipity">define serendipity</button>
+        <button type="button" data-q="left half">left half</button>
+        <button type="button" data-q="hidden files">hidden files</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Numbers -->
+  <section class="strip" aria-label="Beam in numbers">
+    <div><b><span class="count" data-to="20">20</span>+</b><span>AI providers and local models</span></div>
+    <div><b><span class="count" data-to="17">17</span></b><span>kinds of automation step</span></div>
+    <div><b><span class="count" data-to="12">12</span></b><span>apps it can replace</span></div>
+    <div><b><span class="count" data-to="0">0</span></b><span>accounts needed</span></div>
+  </section>
+
+  <!-- 01 LAUNCHER -->
+  <section class="section" id="launcher">
+    <p class="eyebrow"><span>01</span> Launcher</p>
+    <h2>Find anything. <span class="muted">Without leaving the keyboard.</span></h2>
+    <p class="sub">Start typing and Beam ranks apps, commands, files and answers together. It learns what you open, so the right result is first next time.</p>
+    <div class="tilt-wrap">
+      <figure class="shot shot-launcher tilt">
+        <img src="assets/launcher.png" alt="The Beam bar showing suggestions, apps and commands" width="1600" height="1040" loading="lazy">
+      </figure>
+    </div>
+    <div class="grid grid-3 stagger">
+      <article class="card"><span class="tile t-blue">⌘</span><h3>Apps and commands</h3><p>Fuzzy search that forgives typos. “vsc” finds Visual Studio Code.</p></article>
+      <article class="card"><span class="tile t-cyan">⌕</span><h3>Files, as you type</h3><p>Spotlight matches appear under your results after three letters. Filter by kind, folder or date.</p></article>
+      <article class="card"><span class="tile t-orange">⎘</span><h3>Clipboard history</h3><p>Text, links, images and colours you copied, searchable. Passwords marked private are skipped.</p></article>
+      <article class="card"><span class="tile t-green">=</span><h3>Calculator and units</h3><p>Maths, unit and currency conversions, and dates, answered right in the bar.</p></article>
+      <article class="card"><span class="tile t-brown">Aa</span><h3>Dictionary</h3><p>Definitions from your Mac's built-in dictionary, offline. Spelling suggestions too.</p></article>
+      <article class="card"><span class="tile t-gray">☰</span><h3>Menu search</h3><p>Search every menu item of the app in front and run it. No more hunting through menus.</p></article>
+      <article class="card"><span class="tile t-yellow">❝</span><h3>Snippets</h3><p>Type a keyword anywhere and Beam expands it into your saved text.</p></article>
+      <article class="card"><span class="tile t-pink">☺</span><h3>Emoji and symbols</h3><p>Search by name and paste straight into the app you were using.</p></article>
+      <article class="card"><span class="tile t-purple">@</span><h3>Jump into any extension</h3><p>Type <code>@</code> and a name, like <code>@clip</code>, <code>@kill</code> or <code>@define</code>, to go straight there.</p></article>
+    </div>
+  </section>
+
+  <!-- 02 AI -->
+  <section class="section alt" id="ai">
+    <p class="eyebrow"><span>02</span> AI</p>
+    <h2>Any model. <span class="muted">Your key, your choice.</span></h2>
+    <p class="sub">Press Tab for Quick AI, or open a full chat window with attachments. Use Claude, OpenAI, Gemini or DeepSeek, or run open-weight models on your own Mac with Ollama or LM Studio.</p>
+    <div class="split">
+      <div class="stream-card" id="stream-card">
+        <div class="stream-head">
+          <span class="tile tile-sm t-purple" aria-hidden="true">✦</span>
+          <span class="stream-title">Quick AI</span>
+          <span class="model-chip" id="model-chip">Claude</span>
+        </div>
+        <p class="stream-q"><span class="muted">You</span> <span id="stream-q">Make this friendlier: “Send me the report by 5.”</span></p>
+        <p class="stream-a"><span class="muted">Beam</span> <span id="stream-a" aria-live="off">Could you send the report over by 5? Thanks so much!</span><span class="caret" aria-hidden="true"></span></p>
+        <div class="stream-actions" aria-hidden="true"><span>↵ Paste</span><span>⌘C Copy</span><span>⇥ Follow up</span></div>
+      </div>
+      <ul class="ticks stagger">
+        <li><b>Ask about what's on screen.</b> Select text in any app and ask Beam to fix, shorten or translate it.</li>
+        <li><b>Attach files.</b> Drop in logs, PDFs or images and ask about them.</li>
+        <li><b>Keys stay in your Keychain.</b> Requests go straight from your Mac to the provider you picked. Beam has no server in between.</li>
+        <li><b>Runs offline too.</b> Point Beam at a model on your own Mac and nothing leaves it.</li>
+      </ul>
+    </div>
+    <div class="marquee" aria-label="Supported providers">
+      <div class="marquee-track">
+        <span>Anthropic Claude</span><span>OpenAI</span><span>Google Gemini</span><span>DeepSeek</span><span>Moonshot Kimi</span><span>xAI</span><span>Mistral</span><span>Qwen</span><span>Z.ai GLM</span><span>OpenCode Big Pickle</span>
+      </div>
+    </div>
+    <div class="marquee reverse" aria-label="More supported providers">
+      <div class="marquee-track">
+        <span>OpenRouter</span><span>Groq</span><span>Together</span><span>Fireworks</span><span>Cerebras</span><span>Hugging Face</span><span>Perplexity</span><span>Ollama</span><span>LM Studio</span><span>Any OpenAI-compatible server</span>
+      </div>
+    </div>
+    <div class="tilt-wrap">
+      <figure class="shot tilt"><img src="assets/chat.jpg" alt="Beam AI chat answering a coding question" width="1960" height="1360" loading="lazy"></figure>
+    </div>
+    <div class="grid grid-2 stagger">
+      <article class="card wide">
+        <h3>Beam Voice</h3>
+        <p>Hold a key anywhere and talk. Beam types what you say into the app you're in, and can tidy it up with your AI model.</p>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </article>
+      <article class="card wide"><h3>Meeting notes</h3><p>When a call starts, Beam can offer to transcribe it, then give you a summary and action items afterwards.</p><img class="rounded" src="assets/meetings-live.jpg" alt="A live meeting transcript in Beam" width="2000" height="1360" loading="lazy"></article>
+    </div>
+  </section>
+
+  <!-- 03 AUTOMATIONS -->
+  <section class="section" id="automations">
+    <p class="eyebrow"><span>03</span> Automations</p>
+    <h2>Chores that run themselves. <span class="muted">With your OK first.</span></h2>
+    <p class="sub">Build a flow from cards: something happens, then Beam does the steps. Watch one run below: it cleans tracking codes from links you copy.</p>
+    <div class="flow-wrap">
+      <div class="clip-ticker" aria-hidden="true"><span class="muted">Clipboard</span> <code id="clip-text">https://shop.com/item?id=9&amp;utm_source=news&amp;fbclid=IwAR2x</code></div>
+      <ol class="flow" id="flow" aria-label="Example automation: clean tracking from copied links">
+        <li class="flow-step"><span class="tile tile-sm t-orange" aria-hidden="true">⎘</span><div><small>When</small><b>You copy a link with tracking</b></div><span class="state" aria-hidden="true"></span></li>
+        <li class="flow-step"><span class="tile tile-sm t-gray" aria-hidden="true">Aa</span><div><small>Step 1</small><b>Remove tracking from links</b></div><span class="state" aria-hidden="true"></span></li>
+        <li class="flow-step"><span class="tile tile-sm t-purple" aria-hidden="true">⑂</span><div><small>Step 2</small><b>Continue only if something changed</b></div><span class="state" aria-hidden="true"></span></li>
+        <li class="flow-step"><span class="tile tile-sm t-blue" aria-hidden="true">⎘</span><div><small>Step 3</small><b>Copy the clean link</b></div><span class="state" aria-hidden="true"></span></li>
+        <li class="flow-step"><span class="tile tile-sm t-green" aria-hidden="true">✓</span><div><small>Step 4</small><b>Show “Removed tracking”</b></div><span class="state" aria-hidden="true"></span></li>
+      </ol>
+    </div>
+    <div class="grid grid-3 stagger">
+      <article class="card"><h3>Triggers</h3><p>A keyboard shortcut, a time of day, an interval, an app opening or closing, your Mac waking, or text you copy that matches a pattern.</p></article>
+      <article class="card"><h3>17 kinds of step</h3><p>Transform text, ask AI, call a web API, run Shortcuts, open apps, arrange windows, start focus, add tasks and notes, or run sandboxed JavaScript.</p></article>
+      <article class="card"><h3>Nothing runs unchecked</h3><p>Each automation lists what it can do. It won't run until you allow it, and asks again if it changes.</p></article>
+    </div>
+    <div class="tilt-wrap">
+      <figure class="shot tilt"><img src="assets/automations.jpg" alt="The automation builder with a trigger and four steps" width="2080" height="1800" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <!-- 04 WINDOWS & SYSTEM -->
+  <section class="section alt" id="windows">
+    <p class="eyebrow"><span>04</span> Windows and system</p>
+    <h2>Every window, in its place.</h2>
+    <p class="sub">Snap windows to halves, thirds and quarters from the keyboard, and flip system settings without opening System Settings. Click a shortcut to try it.</p>
+    <div class="split windows-split">
+      <div class="desk" aria-hidden="true">
+        <div class="desk-menubar"><span></span><span class="desk-time">9:41</span></div>
+        <div class="desk-area">
+          <div class="win win-b"><div class="win-bar"><i></i><i></i><i></i></div><div class="win-body"><b></b><b></b><b></b></div></div>
+          <div class="win win-a" id="win-a"><div class="win-bar"><i></i><i></i><i></i><span>Safari</span></div><div class="win-body"><b></b><b></b><b></b><b></b></div></div>
+        </div>
+        <div class="desk-hud" id="desk-hud">Left half</div>
+      </div>
+      <div class="keys" id="keys" role="group" aria-label="Tiling shortcuts: click one to see it">
+        <button type="button" class="keyrow" data-pos="left"><kbd>⌃⌥←</kbd><span>Left half</span></button>
+        <button type="button" class="keyrow" data-pos="right"><kbd>⌃⌥→</kbd><span>Right half</span></button>
+        <button type="button" class="keyrow" data-pos="max"><kbd>⌃⌥↩</kbd><span>Maximise</span></button>
+        <button type="button" class="keyrow" data-pos="center"><kbd>⌃⌥C</kbd><span>Centre</span></button>
+        <button type="button" class="keyrow" data-pos="tl"><kbd>⌃⌥U</kbd><span>Top-left quarter</span></button>
+        <button type="button" class="keyrow" data-pos="br"><kbd>⌃⌥K</kbd><span>Bottom-right quarter</span></button>
+        <button type="button" class="keyrow" data-pos="third1"><kbd>⌃⌥D</kbd><span>First third</span></button>
+        <button type="button" class="keyrow" data-pos="third3"><kbd>⌃⌥G</kbd><span>Last third</span></button>
+      </div>
+    </div>
+    <div class="grid grid-2 stagger toggles">
+      <article class="card"><h3>System toggles</h3><p>Show hidden files, hide desktop icons, show file extensions, auto-hide the Dock, keep your Mac awake, or turn Wi-Fi off.</p></article>
+      <article class="card"><h3>Quick actions</h3><p>Lock, sleep, empty the Trash, eject disks, switch dark mode, mute. Plus a process killer and a live system monitor.</p></article>
+    </div>
+  </section>
+
+  <!-- 05 DEVELOPERS -->
+  <section class="section" id="developers">
+    <p class="eyebrow"><span>05</span> Developers</p>
+    <h2>Your toolbox, <span class="muted">one keystroke away.</span></h2>
+    <p class="sub">An API client, a database explorer, Git repositories, JSON and Base64 tools, UUIDs, timestamps, passwords and colour formats, all built in.</p>
+    <div class="tabs" role="tablist" aria-label="Developer tools">
+      <button type="button" role="tab" aria-selected="true" aria-controls="tab-api" id="t-api">API client</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-db" id="t-db" tabindex="-1">Database explorer</button>
+    </div>
+    <figure class="shot tabpanel" role="tabpanel" id="tab-api" aria-labelledby="t-api"><img src="assets/api-client.jpg" alt="Beam's API client sending a request" width="2080" height="1400" loading="lazy"></figure>
+    <figure class="shot tabpanel" role="tabpanel" id="tab-db" aria-labelledby="t-db" hidden><img src="assets/db-explorer.jpg" alt="Beam's database explorer showing a table" width="2160" height="1440" loading="lazy"></figure>
+  </section>
+
+  <!-- 06 CUSTOMIZE -->
+  <section class="section alt" id="customize">
+    <p class="eyebrow"><span>06</span> Make it yours</p>
+    <h2>Every command. <span class="muted">Your alias, your hotkey.</span></h2>
+    <p class="sub">Each extension has its own settings page. Give any command a short alias, assign a global hotkey, or switch off what you never use.</p>
+    <div class="tilt-wrap">
+      <figure class="shot tilt"><img src="assets/settings-ext-windows.jpg" alt="Beam settings: the Window Management page with aliases and hotkeys" width="1920" height="1520" loading="lazy"></figure>
+    </div>
+    <div class="split code-split">
+      <div>
+        <h3>Write your own extensions</h3>
+        <p>Extensions are plain JavaScript running in a sandbox. Each one lists the permissions it needs in its manifest, and gets nothing else.</p>
+      </div>
+<pre class="code" aria-label="Example extension"><code id="code-type">beam.registerProvider({
+  id: "shout",
+  title: "Shout",
+  trigger: "@shout",
+  search(query) {
+    const value = query.toUpperCase() + "!";
+    return [{ title: value,
+      action: { type: "paste", value } }];
+  },
+});</code></pre>
+    </div>
+  </section>
+
+  <!-- REPLACES -->
+  <section class="section" id="replaces">
+    <p class="eyebrow"><span>07</span> One app</p>
+    <h2>One bar, instead of a drawer of apps.</h2>
+    <div class="orbit" aria-hidden="true">
+      <div class="ring ring-1">
+        <span class="orb"><span>App launcher</span></span><span class="orb"><span>Clipboard manager</span></span><span class="orb"><span>Window manager</span></span><span class="orb"><span>Snippet expander</span></span><span class="orb"><span>Colour picker</span></span><span class="orb"><span>Focus timer</span></span>
+      </div>
+      <div class="ring ring-2">
+        <span class="orb"><span>Dictation app</span></span><span class="orb"><span>Meeting notes</span></span><span class="orb"><span>Menu search</span></span><span class="orb"><span>Screen text grabber</span></span><span class="orb"><span>API client</span></span><span class="orb"><span>Automation tool</span></span>
+      </div>
+      <div class="orbit-core"><img src="assets/icon.png" alt="" width="96" height="96"></div>
+    </div>
+    <ul class="replace-list">
+      <li>App launcher</li><li>Clipboard manager</li><li>Window manager</li><li>Snippet expander</li><li>Colour picker</li><li>Focus timer</li>
+      <li>Dictation app</li><li>Meeting notes</li><li>Menu search</li><li>Screen text grabber</li><li>API client</li><li>Automation tool</li>
+    </ul>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="section alt" id="privacy">
+    <p class="eyebrow"><span>08</span> Privacy</p>
+    <h2>Your Mac, your data.</h2>
+    <div class="grid grid-3 stagger">
+      <article class="card"><span class="tile t-green">⌂</span><h3>Stored locally</h3><p>Clipboard history, notes, snippets and usage stay on your Mac in a database only your user account can read.</p></article>
+      <article class="card"><span class="tile t-gray">⚿</span><h3>Keys in the Keychain</h3><p>AI and API keys live in the macOS Keychain. They're never written to settings or included in exports.</p></article>
+      <article class="card"><span class="tile t-blue">⇢</span><h3>No middleman</h3><p>No Beam account and no tracking. AI requests go straight from your Mac to the provider you choose, over HTTPS.</p></article>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section" id="pricing">
+    <p class="eyebrow"><span>09</span> Pricing</p>
+    <h2>Simple pricing.</h2>
+    <div class="price-card">
+      <div class="price-head">
+        <img src="assets/icon.png" alt="" width="64" height="64">
+        <div><h3>Beam for Mac</h3><p class="muted">Everything on this page. Every update in this version.</p></div>
+      </div>
+      <p class="price"><span class="amount">Free</span> <span class="period">during the beta</span></p>
+      <ul class="ticks compact">
+        <li>Launcher, clipboard, snippets, files and windows</li>
+        <li>AI chat, Quick AI, Voice and meeting notes (bring your own key or local model)</li>
+        <li>Automations, developer tools and extensions</li>
+        <li>No account, no subscription</li>
+      </ul>
+      <a class="btn btn-primary btn-block btn-shine" id="download" href="download/Beam-0.2.0.dmg" download>Download for Mac</a>
+      <p class="fine">Version 0.2.0 · 7.7 MB disk image · Apple Silicon and Intel · macOS 14 Sonoma or later</p>
+      <ol class="install-steps">
+        <li>Open <b>Beam-0.2.0.dmg</b> and drag Beam into Applications.</li>
+        <li>Open Beam. If macOS says it can't verify the developer, go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.</li>
+        <li>Press <kbd>⌥</kbd> <kbd>Space</kbd>.</li>
+      </ol>
+      <p class="fine sha">SHA-256 <code>bcf5c6428b6b483d8b828fc0d36b05711492d4458fdd2319e1b4c30cdc59a27d</code></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section alt" id="faq">
+    <p class="eyebrow"><span>10</span> FAQ</p>
+    <h2>Questions, answered.</h2>
+    <div class="faq stagger">
+      <details><summary>How do I open Beam?</summary><div class="faq-body"><p>Press ⌥ Space from anywhere. You can change the shortcut in Settings → Shortcuts, and drag the bar wherever you like. Beam remembers where you left it.</p></div></details>
+      <details><summary>Do I need an AI subscription?</summary><div class="faq-body"><p>No. Everything outside the AI features works without one. For AI, add a key from any supported provider, or run a free open-weight model locally with Ollama or LM Studio.</p></div></details>
+      <details><summary>Which permissions does Beam ask for, and why?</summary><div class="faq-body"><p>Accessibility, to move windows, paste into apps and search menus. Microphone, only if you use Voice or meeting notes. Beam asks when you first use a feature, not all at once.</p></div></details>
+      <details><summary>Why does macOS warn me the first time I open it?</summary><div class="faq-body"><p>Beam isn't notarised by Apple yet, so the first time you open it macOS asks you to confirm. Go to System Settings → Privacy &amp; Security, scroll down and click <b>Open Anyway</b>, then confirm. After that it opens normally. On macOS 14, you can instead Control-click Beam in Applications and choose Open.</p></div></details>
+      <details><summary>Can I move my settings to another Mac?</summary><div class="faq-body"><p>Yes. Settings → Advanced exports an encrypted file protected by a passphrase you choose. API keys are never included.</p></div></details>
+      <details><summary>Who makes Beam?</summary><div class="faq-body"><p>Beam is designed and developed by Likhith Raju P. See more projects on <a href="https://github.com/likhithrajudev" rel="author noopener" target="_blank">GitHub</a>.</p></div></details>
+      <details><summary>Does Beam send my data anywhere?</summary><div class="faq-body"><p>Only when you use AI or a web feature, and only to the service you picked. Beam has no analytics and no account.</p></div></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="final-glow" aria-hidden="true"></div>
+    <img class="bob" src="assets/icon.png" alt="" width="88" height="88">
+    <h2>Everything, one keystroke away.</h2>
+    <a class="btn btn-primary btn-shine" href="#pricing">Get Beam</a>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="brand"><img src="assets/icon.png" alt="" width="22" height="22"><span>Beam</span></div>
+  <p class="muted credit">Designed and developed by <a href="https://github.com/likhithrajudev" rel="author noopener" target="_blank">Likhith Raju P</a></p>
+  <p class="muted">Made for the Mac. Product names belong to their owners.</p>
+</footer>
+
+<div class="buybar" id="buybar" aria-hidden="true">
+  <img src="assets/icon.png" alt="" width="34" height="34">
+  <div><b>Beam for Mac</b><span>macOS 14 or later</span></div>
+  <a class="btn btn-primary btn-sm" href="#pricing" tabindex="-1">Get Beam</a>
+</div>
+</body>
+</html>
