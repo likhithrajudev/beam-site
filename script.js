@@ -52,7 +52,11 @@
     setUpTabs();
     setUpCode();
     setUpMarquee();
+    setUpPlayground();
+    setUpShortcuts();
+    setUpDownloads();
     setUpReveal();
+    Stats.init();
   });
 
   // ---------- Scroll: progress bar, nav shadow, active link, buy bar ----------
@@ -167,6 +171,29 @@
     try { const v = expr(); return p === s.length && Number.isFinite(v) ? v : null; } catch (_) { return null; }
   }
 
+  // Unit conversion, like Beam's: "5 km to mi", "100 f in c", "2 lb to kg", "1.5 gb to mb".
+  const UNITS = {
+    km: ["length", 1000, "km"], m: ["length", 1, "m"], cm: ["length", 0.01, "cm"], mm: ["length", 0.001, "mm"], mi: ["length", 1609.344, "mi"], miles: ["length", 1609.344, "mi"], ft: ["length", 0.3048, "ft"], in: ["length", 0.0254, "in"], yd: ["length", 0.9144, "yd"],
+    kg: ["mass", 1, "kg"], g: ["mass", 0.001, "g"], lb: ["mass", 0.45359237, "lb"], lbs: ["mass", 0.45359237, "lb"], oz: ["mass", 0.028349523125, "oz"],
+    l: ["volume", 1, "L"], ml: ["volume", 0.001, "ml"], cup: ["volume", 0.2365882365, "cups"], cups: ["volume", 0.2365882365, "cups"], gal: ["volume", 3.785411784, "gal"],
+    b: ["data", 1, "B"], kb: ["data", 1e3, "KB"], mb: ["data", 1e6, "MB"], gb: ["data", 1e9, "GB"], tb: ["data", 1e12, "TB"],
+    s: ["time", 1, "s"], min: ["time", 60, "min"], h: ["time", 3600, "h"], hr: ["time", 3600, "h"], day: ["time", 86400, "days"], days: ["time", 86400, "days"], week: ["time", 604800, "weeks"], weeks: ["time", 604800, "weeks"],
+    c: ["temp", 0, "°C"], f: ["temp", 0, "°F"], k: ["temp", 0, "K"],
+  };
+  function convert(q) {
+    const m = /^(-?\d+(?:\.\d+)?)\s*([a-z]+)\s+(?:to|in|as)\s+([a-z]+)$/.exec(q);
+    if (!m) return null;
+    const v = parseFloat(m[1]), a = UNITS[m[2]], b = UNITS[m[3]];
+    if (!a || !b || a[0] !== b[0] || m[1].length > 12) return null;
+    let r;
+    if (a[0] === "temp") {
+      const c = m[2] === "c" ? v : m[2] === "f" ? (v - 32) * 5 / 9 : v - 273.15;
+      r = m[3] === "c" ? c : m[3] === "f" ? c * 9 / 5 + 32 : c + 273.15;
+    } else r = v * a[1] / b[1];
+    const fmt = (n) => Number(n.toPrecision(6)).toLocaleString(undefined, { maximumFractionDigits: 4 });
+    return { from: fmt(v) + " " + a[2], to: fmt(r) + " " + b[2] };
+  }
+
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -220,6 +247,16 @@
         head("Extensions");
         const hits = AT.filter((i) => !w || i.acc.slice(1).startsWith(w) || i.title.toLowerCase().startsWith(w));
         addRows((hits.length ? hits : AT).slice(0, 6));
+        return;
+      }
+      const conv = convert(q);
+      if (conv) {
+        const li = el("li", "answer");
+        li.appendChild(el("span", "sub", conv.from + " ="));
+        li.appendChild(el("b", null, conv.to));
+        li.appendChild(el("span", "sub", "↵ copies the answer"));
+        list.appendChild(li);
+        rows.push({ copy: conv.to, toast: "Copied " + conv.to + " to your clipboard" });
         return;
       }
       const math = calc(q.replace(/^=/, ""));
@@ -324,7 +361,7 @@
     // Auto-play: cycle through examples until the visitor interacts.
     (async () => {
       watch(demo);
-      const script = ["saf", "@", "= 24*7+18", "define serendipity", "left half", "hidden files", ""];
+      const script = ["saf", "@", "= 24*7+18", "5 km to mi", "define serendipity", "left half", "hidden files", ""];
       await sleep(1600);
       for (let n = 0; !user; n = (n + 1) % script.length) {
         await untilVisible(demo);
@@ -471,6 +508,15 @@
       }
     };
     buttons.forEach((b) => b.addEventListener("click", () => { paused = Date.now() + 7000; go(b); }));
+    deskGo = (pos) => {
+      const b = buttons.find((x) => x.dataset.pos === pos);
+      if (!b) return false;
+      paused = Date.now() + 9000;
+      go(b);
+      desk.classList.add("kbd-hit");
+      setTimeout(() => desk.classList.remove("kbd-hit"), 350);
+      return true;
+    };
     go(buttons[0]);
     if (reduce) return;
     watch(desk);
@@ -533,6 +579,334 @@
       track.appendChild(copy);
     }));
   }
+
+  let deskGo = null;
+
+  // ---------- Playground ----------
+  function setUpPlayground() {
+    const tabs = $$(".play-tabs [role=tab]");
+    if (!tabs.length) return;
+    const select = (tab, focus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+      Stats.event("playground", { tab: tab.id.replace("pt-", "") });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+    setUpSnippets();
+    setUpClipboard();
+    setUpVoice();
+    setUpLinkCleaner();
+  }
+
+  // Snippets: typing a keyword replaces it with its text, exactly like Beam's text expansion.
+  function setUpSnippets() {
+    const box = $("#snip-box"), keysEl = $("#snip-keys"), status = $("#snip-status");
+    if (!box) return;
+    const now = () => new Date();
+    const SNIPS = [
+      [";date", () => now().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), "today"],
+      [";time", () => now().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), "now"],
+      [";shrug", () => "¯\\_(ツ)_/¯", "¯\\_(ツ)_/¯"],
+      [";flip", () => "(╯°□°)╯︵ ┻━┻", "table flip"],
+      [";thanks", () => "Thanks so much, I really appreciate it!", "reply"],
+      [";addr", () => "221B Baker Street, London", "address"],
+      [";meet", () => "Free for a quick call this week? Here's my calendar: cal.example.com/me", "meeting"],
+    ];
+    let count = 0;
+    SNIPS.forEach(([k, , hint]) => {
+      const b = el("button", null, k);
+      b.type = "button";
+      b.appendChild(el("span", null, hint));
+      b.addEventListener("click", () => {
+        box.focus();
+        box.setRangeText(k, box.selectionStart, box.selectionEnd, "end");
+        expand();
+      });
+      keysEl.appendChild(b);
+    });
+    function expand() {
+      const pos = box.selectionStart;
+      const before = box.value.slice(0, pos);
+      for (const [k, make] of SNIPS) {
+        if (before.endsWith(k)) {
+          const text = make();
+          box.setRangeText(text, pos - k.length, pos, "end");
+          count++;
+          status.textContent = count + (count === 1 ? " snippet" : " snippets") + " expanded · last: " + k;
+          box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+          const btn = $$("button", keysEl).find((b) => b.firstChild.textContent === k);
+          if (btn) btn.classList.add("used");
+          Stats.event("snippet", { key: k });
+          return;
+        }
+      }
+    }
+    box.addEventListener("input", (e) => { if (e.inputType && e.inputType.startsWith("insert")) expand(); });
+  }
+
+  // Clipboard history: remembers what you copy on this page (in memory only).
+  function setUpClipboard() {
+    const list = $("#clip-list"), q = $("#clip-q");
+    if (!list) return;
+    const items = [];
+    let sel = 0;
+    const kindOf = (t) => /^#[0-9a-f]{3,8}$/i.test(t) ? "colour" : /^https?:\/\//i.test(t) ? "link" : /^(ssh|git|npm|brew|cd|ls|sudo) /.test(t) ? "command" : "text";
+    const glyph = { colour: "", link: "🔗", command: ">_", text: "¶" };
+    const ago = (d) => { const s = Math.round((Date.now() - d) / 1000); return s < 5 ? "just now" : s < 60 ? s + "s ago" : Math.round(s / 60) + "m ago"; };
+    function add(text) {
+      const t = String(text || "").trim().slice(0, 500);
+      if (!t) return;
+      const i = items.findIndex((x) => x.text === t);
+      if (i >= 0) items.splice(i, 1);
+      items.unshift({ text: t, at: Date.now(), kind: kindOf(t) });
+      if (items.length > 30) items.pop();
+      sel = 0;
+      render();
+      Stats.event("clipboard");
+    }
+    function render() {
+      const term = q.value.trim().toLowerCase();
+      const shown = items.filter((x) => !term || x.text.toLowerCase().includes(term));
+      list.replaceChildren();
+      if (!shown.length) {
+        list.appendChild(el("li", "empty", items.length ? "Nothing matches." : "Nothing yet. Copy something on this page."));
+        return;
+      }
+      sel = Math.min(sel, shown.length - 1);
+      shown.forEach((x, i) => {
+        const li = el("li", i === sel ? "sel" : "");
+        const k = el("span", "kind");
+        if (x.kind === "colour") { const sw = el("span", "swatch"); sw.style.setProperty("background", x.text); k.appendChild(sw); }
+        else k.textContent = glyph[x.kind];
+        li.append(k, el("span", "txt", x.text), el("span", "when", ago(x.at)));
+        li.addEventListener("click", () => recopy(x));
+        list.appendChild(li);
+      });
+    }
+    async function recopy(x) {
+      try { await navigator.clipboard.writeText(x.text); flashToast("Copied again: " + x.text.slice(0, 40)); }
+      catch (_) { flashToast("Your browser blocked clipboard access"); }
+    }
+    document.addEventListener("copy", () => {
+      const t = String(window.getSelection() || "");
+      if (t.trim()) setTimeout(() => add(t), 0);
+    });
+    $$("#clip-samples [data-copy]").forEach((b) => b.addEventListener("click", async () => {
+      const t = b.dataset.copy;
+      try { await navigator.clipboard.writeText(t); } catch (_) { /* still add to the demo history */ }
+      b.classList.add("copied");
+      add(t);
+    }));
+    q.addEventListener("input", () => { sel = 0; render(); });
+    q.addEventListener("keydown", (e) => {
+      const shown = $$("li:not(.empty)", list);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!shown.length) return;
+        sel = (sel + (e.key === "ArrowDown" ? 1 : shown.length - 1)) % shown.length;
+        render();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const term = q.value.trim().toLowerCase();
+        const x = items.filter((i) => !term || i.text.toLowerCase().includes(term))[sel];
+        if (x) recopy(x);
+      }
+    });
+    setInterval(() => { if (items.length && onScreen(list)) render(); }, 15000);
+    render();
+    openClipboard = () => { $("#pt-clip").click(); $("#try").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setTimeout(() => q.focus({ preventScroll: true }), reduce ? 0 : 450); };
+  }
+  let openClipboard = null;
+
+  // Voice typing: the browser's speech recognition types into the box while you hold the button.
+  function setUpVoice() {
+    const btn = $("#voice-btn"), box = $("#voice-box"), label = $("#voice-label");
+    if (!btn) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      btn.disabled = true;
+      label.textContent = "Not in this browser";
+      box.placeholder = "Your browser doesn't offer speech recognition. Try Safari or Chrome, or get Beam, which works in every app.";
+      return;
+    }
+    let rec = null, base = "", active = false;
+    const start = () => {
+      if (active) return;
+      active = true;
+      base = box.value && !/\s$/.test(box.value) ? box.value + " " : box.value;
+      rec = new SR();
+      rec.lang = navigator.language || "en-US";
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.onresult = (e) => {
+        let text = "";
+        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+        box.value = (base + text.trim().replace(/^./, (c) => c.toUpperCase())).slice(0, 4000);
+        box.scrollTop = box.scrollHeight;
+      };
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") flashToast("Allow microphone access to try voice typing");
+        stop();
+      };
+      rec.onend = () => { if (active) stop(); };
+      try { rec.start(); } catch (_) { stop(); return; }
+      btn.classList.add("on");
+      label.textContent = "Listening… release to finish";
+      Stats.event("voice");
+    };
+    const stop = () => {
+      if (!active) return;
+      active = false;
+      btn.classList.remove("on");
+      label.textContent = "Hold to talk";
+      try { rec && rec.stop(); } catch (_) { /* already stopped */ }
+      if (box.value) { box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); }
+    };
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); start(); });
+    btn.addEventListener("pointerup", stop);
+    btn.addEventListener("pointercancel", stop);
+    btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
+    btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
+    btn.addEventListener("blur", stop);
+  }
+
+  // Clean links: removes tracking parameters, like Beam's "Remove link tracking" automation step.
+  function setUpLinkCleaner() {
+    const input = $("#link-in"), out = $("#link-out"), copy = $("#link-copy"), stats = $("#link-stats");
+    if (!input) return;
+    const TRACK = /^(utm_[a-z_]+|fbclid|gclid|gclsrc|dclid|msclkid|mc_cid|mc_eid|igshid|si|ref_src|ref_url|_hsenc|_hsmi|yclid|twclid|ttclid|li_fat_id|wickedid|vero_id|oly_[a-z_]+|spm|s_cid)$/i;
+    let clean = "";
+    function run() {
+      out.replaceChildren();
+      let url;
+      try { url = new URL(input.value.trim()); } catch (_) { out.textContent = "Paste a full link that starts with https://"; clean = ""; stats.textContent = ""; return; }
+      if (!/^https?:$/.test(url.protocol)) { out.textContent = "Only web links can be cleaned."; clean = ""; return; }
+      const removed = [];
+      for (const key of Array.from(url.searchParams.keys())) if (TRACK.test(key)) removed.push(key);
+      removed.forEach((k) => url.searchParams.delete(k));
+      clean = url.toString();
+      out.appendChild(document.createTextNode(clean));
+      stats.textContent = removed.length ? "Removed " + removed.length + " tracker" + (removed.length === 1 ? "" : "s") + ": " + removed.join(", ") + " · " + (input.value.trim().length - clean.length) + " characters shorter" : "No tracking found. This link is already clean.";
+    }
+    input.addEventListener("input", run);
+    copy.addEventListener("click", async () => {
+      if (!clean) return;
+      try { await navigator.clipboard.writeText(clean); flashToast("Clean link copied"); Stats.event("clean_link"); }
+      catch (_) { flashToast("Your browser blocked clipboard access"); }
+    });
+    run();
+  }
+
+  // A small toast shared by the playgrounds.
+  let toastTimerG = null;
+  function flashToast(msg) {
+    const t = $("#page-toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimerG);
+    toastTimerG = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  // ---------- Real Beam shortcuts on this page ----------
+  // ⌥Space opens the bar, ⌃⌥V opens clipboard history, ⌃⌥ arrows and letters move the window demo.
+  function setUpShortcuts() {
+    const CODES = { ArrowLeft: "left", ArrowRight: "right", Enter: "max", KeyC: "center", KeyU: "tl", KeyK: "br", KeyD: "third1", KeyG: "third3" };
+    addEventListener("keydown", (e) => {
+      if (e.metaKey) return;
+      const typing = e.target.closest && e.target.closest("input, textarea, [contenteditable]");
+      if (e.altKey && !e.ctrlKey && e.code === "Space") {
+        e.preventDefault();
+        const input = $("#demo-input");
+        if (!input) return;
+        $("#demo").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        setTimeout(() => { input.focus({ preventScroll: true }); input.select(); }, reduce ? 0 : 350);
+        Stats.event("shortcut", { key: "opt-space" });
+        return;
+      }
+      if (!(e.altKey && e.ctrlKey) || typing) return;
+      if (e.code === "KeyV" && openClipboard) { e.preventDefault(); openClipboard(); Stats.event("shortcut", { key: "ctrl-opt-v" }); return; }
+      const pos = CODES[e.code];
+      if (pos && deskGo) {
+        e.preventDefault();
+        const desk = $(".desk");
+        if (desk && !onScreen(desk)) $("#windows").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        deskGo(pos);
+        Stats.event("shortcut", { key: "tile-" + pos });
+      }
+    });
+  }
+
+  // ---------- Downloads: start the file and show the install guide ----------
+  function setUpDownloads() {
+    const dialog = $("#install");
+    $$("[data-download]").forEach((a) => a.addEventListener("click", () => {
+      const sec = a.closest("section[id]");
+      Stats.event("download", { from: a.closest("header") ? "nav" : a.closest(".buybar") ? "buybar" : sec ? sec.id : "final" });
+      if (dialog && typeof dialog.showModal === "function" && !dialog.open) setTimeout(() => dialog.showModal(), 250);
+    }));
+    if (dialog) dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  }
+
+  // ---------- Privacy-friendly stats (no cookies, no storage) ----------
+  // Sends anonymous events to the Beam Stats server named in <meta name="beam-stats">. Off when empty.
+  const Stats = (() => {
+    const meta = document.querySelector('meta[name="beam-stats"]');
+    const endpoint = meta && /^https:\/\/[a-z0-9.-]+(:\d+)?\/api\/collect$/i.test(meta.content) ? meta.content : "";
+    const site = meta ? meta.dataset.site || "" : "";
+    const dnt = navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true;
+    const on = !!endpoint && !!site && !dnt;
+    const started = Date.now();
+    let maxScroll = 0, sent = 0;
+    const params = new URLSearchParams(location.search);
+    const base = () => ({
+      site, path: location.pathname, ref: document.referrer ? new URL(document.referrer).hostname : "",
+      utm_source: params.get("utm_source") || params.get("ref") || "", utm_medium: params.get("utm_medium") || "", utm_campaign: params.get("utm_campaign") || "",
+      tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 64), lang: (navigator.language || "").slice(0, 16),
+      w: screen.width, h: screen.height,
+    });
+    function send(name, props) {
+      if (!on || sent > 200) return;
+      sent++;
+      const body = JSON.stringify(Object.assign(base(), { name: String(name).slice(0, 32), props: props || {} }));
+      try {
+        if (!navigator.sendBeacon(endpoint, new Blob([body], { type: "text/plain" }))) fetch(endpoint, { method: "POST", body, keepalive: true, mode: "no-cors" });
+      } catch (_) { /* never break the page for stats */ }
+    }
+    function init() {
+      if (!on) return;
+      send("pageview");
+      addEventListener("scroll", () => {
+        const h = document.documentElement.scrollHeight - innerHeight;
+        if (h > 0) maxScroll = Math.max(maxScroll, Math.round((scrollY / h) * 100));
+      }, { passive: true });
+      addEventListener("pagehide", () => send("leave", { seconds: Math.round((Date.now() - started) / 1000), scroll: maxScroll }));
+      addEventListener("error", (e) => send("js_error", { message: String(e.message || "").slice(0, 160), source: String(e.filename || "").split("/").pop().slice(0, 60), line: e.lineno || 0 }));
+      // Page speed from real visits.
+      let lcp = 0, cls = 0, inp = 0, vitalsSent = false;
+      try {
+        new PerformanceObserver((l) => { const last = l.getEntries().pop(); if (last) lcp = Math.round(last.startTime); }).observe({ type: "largest-contentful-paint", buffered: true });
+        new PerformanceObserver((l) => l.getEntries().forEach((x) => { if (!x.hadRecentInput) cls += x.value; })).observe({ type: "layout-shift", buffered: true });
+        new PerformanceObserver((l) => l.getEntries().forEach((x) => { inp = Math.max(inp, Math.round(x.duration)); })).observe({ type: "event", buffered: true, durationThreshold: 16 });
+      } catch (_) { /* older browsers */ }
+      addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden" && lcp && !vitalsSent) { vitalsSent = true; send("vitals", { lcp, cls: Math.round(cls * 1000) / 1000, inp }); }
+      });
+    }
+    return { init, event: send };
+  })();
 
   // ---------- Reveal on scroll, with stagger ----------
   function setUpReveal() {

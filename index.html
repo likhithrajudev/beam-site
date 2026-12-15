@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="beam-stats" content="" data-site="beam">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <title>Beam: the fast, native launcher for your Mac</title>
@@ -18,8 +19,8 @@
 <link rel="canonical" href="https://beam.likhithraju.in/">
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="stylesheet" href="styles.css?v=15">
-<script src="script.js?v=15" defer></script>
+<link rel="stylesheet" href="styles.css?v=20">
+<script src="script.js?v=20" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +30,7 @@
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="28" height="28"><span>Beam</span></a>
     <ul class="nav-links">
+      <li><a href="#try">Try it</a></li>
       <li><a href="#launcher">Launcher</a></li>
       <li><a href="#ai">AI</a></li>
       <li><a href="#automations">Automations</a></li>
@@ -43,7 +45,7 @@
       <button type="button" data-set-theme="dark" aria-label="Dark" title="Dark">☾</button>
       <button type="button" data-set-theme="system" aria-label="Match my Mac" title="Match my Mac">◐</button>
     </div>
-    <a class="btn btn-primary btn-sm" href="#pricing">Get Beam</a>
+    <a class="btn btn-primary btn-sm" href="download/Beam-0.3.0.dmg" download data-download>Get Beam</a>
   </nav>
 </header>
 
@@ -70,8 +72,8 @@
     </h1>
     <p class="lede rise r5">Beam is one bar for everything on your Mac. Open apps, find files, search everything you copied, snap windows into place, ask the AI model you like and automate the dull parts. It's written in Swift, opens instantly, and keeps your data on your Mac.</p>
     <div class="cta-row rise r6">
-      <a class="btn btn-primary btn-shine" href="download/Beam-0.2.0.dmg" download>Download for Mac</a>
-      <a class="btn btn-ghost" href="#demo">Try it here <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-primary btn-shine" href="download/Beam-0.3.0.dmg" download data-download>Download for Mac</a>
+      <a class="btn btn-ghost" href="#try">Try it here <span aria-hidden="true">↓</span></a>
     </div>
     <p class="fine rise r6">macOS 14 Sonoma or later · Native Swift and SwiftUI · No account needed</p>
 
@@ -92,6 +94,7 @@
         <button type="button" data-q="saf">saf</button>
         <button type="button" data-q="@">@</button>
         <button type="button" data-q="= 24*7+18">= 24*7+18</button>
+        <button type="button" data-q="5 km to mi">5 km to mi</button>
         <button type="button" data-q="define serendipity">define serendipity</button>
         <button type="button" data-q="left half">left half</button>
         <button type="button" data-q="hidden files">hidden files</button>
@@ -105,6 +108,63 @@
     <div><b><span class="count" data-to="17">17</span></b><span>kinds of automation step</span></div>
     <div><b><span class="count" data-to="12">12</span></b><span>apps it can replace</span></div>
     <div><b><span class="count" data-to="0">0</span></b><span>accounts needed</span></div>
+  </section>
+
+  <!-- TRY IT -->
+  <section class="section try" id="try">
+    <p class="eyebrow"><span>★</span> Playground</p>
+    <h2>Don't take our word for it. <span class="grad">Try it.</span></h2>
+    <p class="sub">These run for real in your browser. Press <kbd>⌥</kbd> <kbd>Space</kbd> anywhere on this page to jump into the bar above, or pick a playground.</p>
+    <div class="play">
+      <div class="play-tabs" role="tablist" aria-label="Playgrounds">
+        <button role="tab" id="pt-snip" aria-controls="pp-snip" aria-selected="true"><span class="tile t-orange" aria-hidden="true">;</span><b>Snippets</b><small>Type a keyword, get the text</small></button>
+        <button role="tab" id="pt-clip" aria-controls="pp-clip" aria-selected="false" tabindex="-1"><span class="tile t-cyan" aria-hidden="true">⎘</span><b>Clipboard history</b><small>Everything you copied</small></button>
+        <button role="tab" id="pt-voice" aria-controls="pp-voice" aria-selected="false" tabindex="-1"><span class="tile t-pink" aria-hidden="true">●</span><b>Voice typing</b><small>Talk, and it types</small></button>
+        <button role="tab" id="pt-link" aria-controls="pp-link" aria-selected="false" tabindex="-1"><span class="tile t-green" aria-hidden="true">⚡</span><b>Clean links</b><small>An automation, live</small></button>
+      </div>
+
+      <div class="play-panel" role="tabpanel" id="pp-snip" aria-labelledby="pt-snip">
+        <div class="play-head"><b>Type a keyword in the box</b><span class="muted">In Beam this works in every app.</span></div>
+        <div class="snip-keys" id="snip-keys"></div>
+        <label class="sr-only" for="snip-box">Snippet playground</label>
+        <textarea id="snip-box" class="play-box" rows="5" maxlength="2000" spellcheck="false" placeholder="Try typing ;date or ;shrug here…"></textarea>
+        <p class="play-foot" id="snip-status" aria-live="polite">0 snippets expanded</p>
+      </div>
+
+      <div class="play-panel" role="tabpanel" id="pp-clip" aria-labelledby="pt-clip" hidden>
+        <div class="play-head"><b>Copy a few things, then open your history</b><span class="muted">Select any text on this page and press ⌘C, or tap a sample.</span></div>
+        <div class="clip-samples" id="clip-samples">
+          <button type="button" data-copy="https://beam.likhithraju.in">A link</button>
+          <button type="button" data-copy="#5B5BF0">A colour</button>
+          <button type="button" data-copy="Meeting moved to Thursday, 3 pm">A note</button>
+          <button type="button" data-copy="ssh deploy@10.0.0.12 -p 2222">A command</button>
+        </div>
+        <div class="clip-panel">
+          <div class="clip-search"><span aria-hidden="true">⌕</span><label class="sr-only" for="clip-q">Search clipboard history</label><input id="clip-q" type="search" maxlength="60" placeholder="Search what you copied…" autocomplete="off"><kbd>⌃⌥V</kbd></div>
+          <ul class="clip-list" id="clip-list" aria-live="polite"></ul>
+        </div>
+        <p class="play-foot">Kept only in this tab and gone when you close it. Beam keeps yours on your Mac, and skips passwords.</p>
+      </div>
+
+      <div class="play-panel" role="tabpanel" id="pp-voice" aria-labelledby="pt-voice" hidden>
+        <div class="play-head"><b>Hold the button and talk</b><span class="muted">Release, and the words land in the text box.</span></div>
+        <div class="voice-row">
+          <button type="button" class="voice-btn" id="voice-btn" aria-describedby="voice-note"><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="voice-label" id="voice-label">Hold to talk</span></button>
+          <label class="sr-only" for="voice-box">Voice typing result</label>
+          <textarea id="voice-box" class="play-box" rows="4" maxlength="4000" placeholder="Your words appear here…"></textarea>
+        </div>
+        <p class="play-foot" id="voice-note">This demo uses your browser's speech recognition, so your browser's maker may process the audio (Chrome sends it to Google). Beam on your Mac uses Apple's on-device recognition where your language supports it.</p>
+      </div>
+
+      <div class="play-panel" role="tabpanel" id="pp-link" aria-labelledby="pt-link" hidden>
+        <div class="play-head"><b>Paste a link full of tracking</b><span class="muted">Beam can do this every time you copy one.</span></div>
+        <label class="sr-only" for="link-in">Link to clean</label>
+        <input id="link-in" class="play-box" type="url" maxlength="2000" spellcheck="false" value="https://shop.example.com/item/42?utm_source=newsletter&amp;utm_medium=email&amp;fbclid=IwAR2xQ&amp;color=blue&amp;gclid=Cj0KCQ">
+        <div class="link-flow" aria-hidden="true"><span>When you copy a link</span><i></i><span>Remove tracking</span><i></i><span>Copy the clean link</span></div>
+        <div class="link-out"><code id="link-out"></code><button type="button" class="btn btn-sm btn-primary" id="link-copy">Copy</button></div>
+        <p class="play-foot" id="link-stats" aria-live="polite"></p>
+      </div>
+    </div>
   </section>
 
   <!-- 01 LAUNCHER -->
@@ -317,14 +377,14 @@
         <li>Automations, developer tools and extensions</li>
         <li>No account, no subscription</li>
       </ul>
-      <a class="btn btn-primary btn-block btn-shine" id="download" href="download/Beam-0.2.0.dmg" download>Download for Mac</a>
-      <p class="fine">Version 0.2.0 · 7.7 MB disk image · Apple Silicon and Intel · macOS 14 Sonoma or later</p>
+      <a class="btn btn-primary btn-block btn-shine" id="download" href="download/Beam-0.3.0.dmg" download data-download>Download for Mac</a>
+      <p class="fine">Version 0.3.0 · 7.8 MB disk image · Apple Silicon and Intel · macOS 14 Sonoma or later</p>
       <ol class="install-steps">
-        <li>Open <b>Beam-0.2.0.dmg</b> and drag Beam into Applications.</li>
+        <li>Open <b>Beam-0.3.0.dmg</b> and drag Beam into Applications.</li>
         <li>Open Beam. If macOS says it can't verify the developer, go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.</li>
         <li>Press <kbd>⌥</kbd> <kbd>Space</kbd>.</li>
       </ol>
-      <p class="fine sha">SHA-256 <code>bcf5c6428b6b483d8b828fc0d36b05711492d4458fdd2319e1b4c30cdc59a27d</code></p>
+      <p class="fine sha">SHA-256 <code>2ce011ea96df947a22f609e9a4e3db7034f98c683868db478d2cb2a0cd94dd98</code></p>
     </div>
   </section>
 
@@ -347,20 +407,36 @@
     <div class="final-glow" aria-hidden="true"></div>
     <img class="bob" src="assets/icon.png" alt="" width="88" height="88">
     <h2>Everything, one keystroke away.</h2>
-    <a class="btn btn-primary btn-shine" href="#pricing">Get Beam</a>
+    <a class="btn btn-primary btn-shine" href="download/Beam-0.3.0.dmg" download data-download>Get Beam</a>
   </section>
 </main>
 
 <footer class="footer">
   <div class="brand"><img src="assets/icon.png" alt="" width="22" height="22"><span>Beam</span></div>
-  <p class="muted credit">Designed and developed by <a href="https://github.com/likhithrajudev" rel="author noopener" target="_blank">Likhith Raju P</a></p>
+  <p class="muted credit">Made with <span class="heart" role="img" aria-label="love">♥</span> by <a href="https://github.com/likhithrajudev" rel="author noopener" target="_blank">Likhith Raju P</a></p>
   <p class="muted">Made for the Mac. Product names belong to their owners.</p>
 </footer>
+
+<dialog class="install" id="install" aria-labelledby="install-title">
+  <form method="dialog" class="install-close-form"><button class="install-close" aria-label="Close">×</button></form>
+  <img src="assets/icon.png" alt="" width="64" height="64" class="install-icon">
+  <h2 id="install-title">Your download has started</h2>
+  <p class="muted">Beam 0.3.0 · 7.8 MB · Apple Silicon and Intel</p>
+  <ol class="install-flow">
+    <li><span class="step-n">1</span><div><b>Open Beam-0.3.0.dmg</b><small>It's in your Downloads folder.</small></div></li>
+    <li><span class="step-n">2</span><div><b>Drag Beam onto Applications</b><small>The window shows you where.</small></div></li>
+    <li><span class="step-n">3</span><div><b>Open Beam, then click Open Anyway</b><small>First time only: System Settings → Privacy &amp; Security. Beam isn't notarised by Apple yet.</small></div></li>
+    <li><span class="step-n">4</span><div><b>Press <kbd>⌥</kbd> <kbd>Space</kbd></b><small>That's it. Hold Fn to dictate anywhere.</small></div></li>
+  </ol>
+  <p class="fine">Download didn't start? <a href="download/Beam-0.3.0.dmg" download>Try again</a></p>
+</dialog>
+
+<div class="demo-toast page-toast" id="page-toast" role="status" aria-live="polite"></div>
 
 <div class="buybar" id="buybar" aria-hidden="true">
   <img src="assets/icon.png" alt="" width="34" height="34">
   <div><b>Beam for Mac</b><span>macOS 14 or later</span></div>
-  <a class="btn btn-primary btn-sm" href="#pricing" tabindex="-1">Get Beam</a>
+  <a class="btn btn-primary btn-sm" href="download/Beam-0.3.0.dmg" download data-download tabindex="-1">Get Beam</a>
 </div>
 </body>
 </html>
